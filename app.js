@@ -59,6 +59,7 @@ const EN = o => (o && typeof o === 'object' ? (o[LANG] || o.en) : o) || '';   //
     const trail = TRAILS.find(x => x.id === trailId);
     if (!trail || !story.chapters) continue;
     trail.storyInfo = story;
+    if (story.sourceUrl) trail.web = story.sourceUrl;
     trail.story = story.chapters.map(ch => {
       const u = ch.unlock || {};
       const qr = u.type === 'qr';
@@ -72,7 +73,7 @@ const EN = o => (o && typeof o === 'object' ? (o[LANG] || o.en) : o) || '';   //
 
 // Display name of a stop. Stops without a real name (auto = [key, arg]) follow the language.
 const stopName = s => (s.name || t('auto.' + s.auto?.[0], { arg: s.auto?.[1] }));
-const storyLayout = trail => ['pr-15', 'pr-22', 'larano'].includes(trail.id);
+const storyLayout = trail => ['pr-15', 'pr-22', 'larano', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id);
 // Off-trail chapters (a village, a cave far from the path) live in the Places tab, not in the trail's own album.
 const isPlace = s => !!s.info?.offTrail;
 const everyStop = trail => storyLayout(trail) ? (trail.story || []) : trail.stops.concat(trail.story || []);
@@ -82,7 +83,7 @@ const bestTier = trail => allStops(trail).reduce((a, s) => (TIERS[s.tier].dots >
 const STOPS = new Map();
 TRAILS.forEach(trail => everyStop(trail).forEach(s => STOPS.set(s.id, { s, trail })));
 // Keep previously collected PR 22 stop stickers and their points accessible in the album.
-TRAILS.filter(trail => ['pr-22', 'larano'].includes(trail.id)).forEach(trail => trail.stops.forEach(s => STOPS.set(s.id, { s, trail })));
+TRAILS.filter(trail => ['pr-22', 'larano', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id)).forEach(trail => trail.stops.forEach(s => STOPS.set(s.id, { s, trail })));
 const TOTAL = TRAILS.reduce((sum, trail) => sum + allStops(trail).length, 0);
 const trailById = id => TRAILS.find(x => x.id === id);
 
@@ -546,12 +547,13 @@ function renderTrail(id) {
     <div class="album-hero-grid">
       <div class="album-cover">
         <div class="album-cover-head">${badge(trail)}<div><span class="eyebrow">${t(trail.island === 'Porto Santo' ? 'trail.eyebrowPS' : 'trail.eyebrow')}</span><h1>${esc(trail.name)}</h1></div></div>
-        ${storyLayout(trail) ? `<div class="trail-quick-facts"><div><span>${t('quick.distance')}</span><strong>${fmtKm(trail.km)}</strong></div><div><span>${trail.id === 'larano' ? esc(EN({ en: 'Duration (full walk)', pt: 'Duração (percurso completo)' })) : t('quick.duration')}</span><strong>${trail.id === 'larano' ? '4 h' : trail.id === 'pr-22' ? '45 min' : '1 h 30 min'}</strong></div><div><span>${t('quick.difficulty')}</span><strong>${t(trail.id === 'pr-22' ? 'quick.easy' : 'quick.moderate')}</strong></div></div><a class="quick-source" href="${esc(trail.web)}" target="_blank" rel="noopener">${t('quick.source')}</a>` : ''}
+        ${storyLayout(trail) ? `<div class="trail-quick-facts"><div><span>${t('quick.distance')}</span><strong>${fmtKm(trail.km)}</strong></div><div><span>${trail.id === 'larano' ? esc(EN({ en: 'Duration (full walk)', pt: 'Duração (percurso completo)' })) : t('quick.duration')}</span><strong>${trail.storyInfo?.quickDuration || (trail.id === 'larano' ? '4 h' : trail.id === 'pr-22' ? '45 min' : '1 h 30 min')}</strong></div><div><span>${t('quick.difficulty')}</span><strong>${t(trail.id === 'pr-22' || trail.id === 'ps-pr-2' ? 'quick.easy' : 'quick.moderate')}</strong></div></div><a class="quick-source" href="${esc(trail.web)}" target="_blank" rel="noopener">${t('quick.source')}</a>` : ''}
         <p class="meta">${fromTo} · ${fmtKm(trail.km)}${trail.kmSource === 'computed' ? t('trail.approx') : ''} · ${t('stickers', { n: stops.length })}</p>
         ${trail.unclassified ? `<p class="meta">${t('trails.unclassified')} · ${t('larano.section')}</p><div class="notice"><span>${t('larano.warningShort')} <a href="https://cm-machico.pt/municipal/machico-informa/noticias/detalhe/11889-vereda-do-larano-atualmente-condicionada-devido-a-ocorrencia-de-varias-derrocadas-ao-longo-do-percurso" target="_blank" rel="noopener">${t('larano.warningLink')}</a></span></div>` : ''}
         <div class="progress-row"><span class="bar"><span style="width:${(n / stops.length) * 100}%"></span></span>${t('trail.progress', { n, m: stops.length })}</div>
         ${trail.icon ? restNotice() : `<div class="notice">${tierDots(bestTier(trail))}<span>${esc(t('tierDesc.' + bestTier(trail)))}</span></div>`}
         ${trail.accessNo ? `<div class="notice">${t('trail.closed')}</div>` : ''}
+        ${trail.storyInfo?.notice ? `<div class="notice"><span>${esc(EN(trail.storyInfo.notice))} <a href="${esc(trail.web)}" target="_blank" rel="noopener">${t('info.sheet')}</a></span></div>` : ''}
         <div class="album-actions">
           ${storyLayout(trail) ? `<a class="btn" href="${mapsLink(head)}" target="_blank" rel="noopener">${t('directionsStart')}</a>` : ''}
           <button class="btn ${storyLayout(trail) ? 'btn-ghost' : ''}" type="button" data-action="collect">${t('collect')}</button>
@@ -624,7 +626,7 @@ function renderPlaces() {
         ${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}
         ${c.source ? `<p class="muted" style="font-size:13px">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}
         <ul>${spots}</ul>
-        <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:0"><b>${owned ? t('yoursTick') : t('sv.unlockGps', { r: s.radius })}</b>
+        <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:0"><b>${owned ? t('yoursTick') : (s.unlock === 'qr' ? t('sv.unlockQr') : t('sv.unlockGps', { r: s.radius }))}</b>
           <a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></p>
       </div>
     </article>`;
@@ -639,7 +641,7 @@ function renderPlaces() {
 function renderAlbum() {
   const ids = Object.keys(album.stops).filter(id => STOPS.has(id));
   const secret = ids.filter(id => STOPS.get(id).s.tier === 'secret').length;
-  const groups = TRAILS.filter(x => everyStop(x).some(s => got(s.id)) || (x.id === 'pr-22' && x.stops.some(s => got(s.id))));
+  const groups = TRAILS.filter(x => everyStop(x).some(s => got(s.id)) || (['pr-22', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(x.id) && x.stops.some(s => got(s.id))));
   const recs = TRAILS.filter(x => !x.icon && x.island === 'Madeira').slice(0, 3);
   const goal = 500, pts = points();
   $('#view-album').innerHTML = `<div class="wrap">
@@ -657,7 +659,7 @@ function renderAlbum() {
       <div class="bar"><span style="width:${Math.min(100, (pts / goal) * 100)}%"></span></div>
       <small>${t('goal.small', { score: `<b>${pts} / ${goal}</b>` })}</small></div>
     ${groups.length ? groups.map(trail => `<div class="me-group"><h3>${badge(trail)} ${esc(trail.name)} <a href="#/trail/${trail.id}">${t('album.see', { n: gotCount(trail), m: allStops(trail).length })}</a></h3>
-      <div class="cromo-grid">${[...everyStop(trail), ...(trail.id === 'pr-22' ? trail.stops : [])].filter(s => got(s.id)).map(s => cromoHTML(s, trail)).join('')}</div></div>`).join('')
+      <div class="cromo-grid">${[...everyStop(trail), ...(['pr-22', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id) ? trail.stops : [])].filter(s => got(s.id)).map(s => cromoHTML(s, trail)).join('')}</div></div>`).join('')
       : `<div class="empty-state"><h2 style="font-size:26px;margin-bottom:8px">${t('album.empty')}</h2>
         <p>${t('album.start', { links: recs.map(x => `<a href="#/trail/${x.id}">${esc(x.ref)} ${esc(x.name)}</a>`).join(' · ') })}</p>
         <p class="muted">${t('album.try')}</p></div>`}
