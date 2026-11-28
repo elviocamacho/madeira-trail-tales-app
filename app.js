@@ -382,7 +382,7 @@ function restNotice() {
 
 /* ---------- Views ---------- */
 const views = ['map', 'trails', 'trail', 'places', 'album', 'how', 'social', 'points'];
-let filter = 'recommended', query = '';
+let filter = 'recommended', query = '', placeFilter = 'recommended';
 const hashParts = () => location.hash.replace(/^#\/?/, '').split('/');
 
 function route() {
@@ -614,23 +614,49 @@ const PLACE_ALBUMS = [
   { id: 'vila-baleira', name: 'Vila Baleira', island: 'Porto Santo', stops: ['ps-q1'], description: { en: 'Discover the story of a navigator in the heart of Porto Santo.', pt: 'Descubra a hist\u00f3ria de um navegador no cora\u00e7\u00e3o do Porto Santo.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Porto%20Santo%20-%20vista%20geral.JPG', author: 'Bem bom', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Porto_Santo_-_vista_geral.JPG' } },
   { id: 'camacha', name: 'Camacha', island: 'Porto Santo', stops: ['ps-q5'], description: { en: 'Discover the windmills and local flavours of Camacha.', pt: 'Descubra os moinhos e os sabores locais da Camacha.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Base%20de%20moinho%20de%20vento%2C%20Camacha%2C%20Porto%20Santo%20-%202021-10-11%20-%20DSC03143.jpg', author: 'Paulo SP', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Base_de_moinho_de_vento,_Camacha,_Porto_Santo_-_2021-10-11_-_DSC03143.jpg' } }
 ];
+// Visitor information is separate from the stories attached to individual stickers.
+const PLACE_INFO = {
+  'sao-vicente': [
+    { title: { en: 'Between mountains and sea', pt: 'Entre a montanha e o mar' }, text: { en: 'On Madeira’s north coast, São Vicente sits among green valleys, vineyards and areas of Laurissilva forest. The municipality includes São Vicente, Boaventura and Ponta Delgada.', pt: 'Na costa norte da Madeira, São Vicente fica entre vales verdes, vinhas e áreas de Laurissilva. O concelho inclui São Vicente, Boaventura e Ponta Delgada.' }, url: 'https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/' },
+    { title: { en: 'A volcanic landscape', pt: 'Uma paisagem vulcânica' }, text: { en: 'Lava from Paul da Serra formed the São Vicente caves around 890,000 years ago. The tourism board currently lists the caves as closed; check their status before planning a visit.', pt: 'A lava do Paul da Serra formou as grutas de São Vicente há cerca de 890 mil anos. O Turismo da Madeira indica atualmente que as grutas estão encerradas; confirme o estado antes da visita.' }, url: 'https://visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/sao-vicente-caves/' },
+    { title: { en: 'In the village', pt: 'Na vila' }, text: { en: 'The parish church in the centre dates from the late 17th century. By the sea, the small São Vicente chapel was built inside a basalt rock.', pt: 'A igreja matriz, no centro, data do final do século XVII. Junto ao mar, a pequena capela de São Vicente foi construída dentro de uma rocha de basalto.' }, url: 'https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/sao-vicente-parish-church/' }
+  ],
+  'vila-baleira': [
+    { title: { en: 'The island’s centre', pt: 'O centro da ilha' }, text: { en: 'Vila Baleira is the town at the heart of Porto Santo. Its centre brings together the island’s cultural spaces, historic streets and places to eat.', pt: 'Vila Baleira é a cidade no coração do Porto Santo. No centro encontram-se espaços culturais, ruas históricas e locais para comer.' }, url: 'https://www.visitmadeira.com/en/where-to-go/porto-santo/discovering-porto-santo/' },
+    { title: { en: 'Columbus and Porto Santo', pt: 'Colombo e o Porto Santo' }, text: { en: 'Casa Colombo – Porto Santo Museum explores the navigator’s connection with the island. A bust of Christopher Columbus stands in Largo do Infante D. Henrique.', pt: 'A Casa Colombo – Museu do Porto Santo apresenta a ligação do navegador à ilha. Um busto de Cristóvão Colombo encontra-se no Largo do Infante D. Henrique.' }, url: 'https://visitmadeira.com/pt/o-que-fazer/apaixonados-por-cultura/patrimonio/monumentos-e-arquitetura/busto-de-cristovao-colombo/' },
+    { title: { en: 'By the beach', pt: 'Junto à praia' }, text: { en: 'The town lies beside Porto Santo’s long sandy beach, a good starting point for exploring the island’s coast.', pt: 'A cidade fica junto à longa praia de areia do Porto Santo, um ponto de partida para descobrir a costa da ilha.' }, url: 'https://www.visitmadeira.com/en/where-to-go/porto-santo/discovering-porto-santo/' }
+  ],
+  'camacha': [
+    { title: { en: 'Northern Porto Santo', pt: 'Norte do Porto Santo' }, text: { en: 'Camacha is a locality in the north of Porto Santo, on the way towards Fonte da Areia and the north coast.', pt: 'A Camacha é uma localidade no norte do Porto Santo, no caminho para a Fonte da Areia e a costa norte.' }, url: 'https://visitportosanto.app/en/lieux/sitio_camacha' },
+    { title: { en: 'Rural heritage', pt: 'Património rural' }, text: { en: 'The Cardina Museum preserves objects and models connected to the island’s rural life, including agricultural tools and traditional water fountains. The museum asks visitors to arrange visits in advance.', pt: 'O Museu Cardina preserva objetos e maquetas ligados à vida rural da ilha, incluindo ferramentas agrícolas e fontanários tradicionais. A visita requer marcação prévia.' }, url: 'https://meetportosanto.pt/en/descobrir-detalhe.php?id=16' },
+    { title: { en: 'Windmills and island life', pt: 'Moinhos e vida na ilha' }, text: { en: 'The museum building evokes the windmills that were once found across Porto Santo, offering a glimpse into the island’s agricultural past.', pt: 'O edifício do museu evoca os moinhos de vento que existiam por toda a ilha e dá a conhecer parte do passado agrícola do Porto Santo.' }, url: 'https://meetportosanto.pt/descobrir-detalhe.php?id=16' }
+  ]
+};
 function renderPlaces(id) {
   const el = $('#view-places');
   const albums = PLACE_ALBUMS.map(place => ({ ...place, items: place.stops.map(stop => STOPS.get(stop)).filter(Boolean) }));
   if (!id) {
-    el.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1><p class="lead">${t('places.lead')}</p></div><div class="trail-grid">${albums.map(place => {
+    const recommended = new Set(['sao-vicente', 'vila-baleira', 'camacha']);
+    const visible = albums.filter(place => {
+      if (placeFilter === 'recommended') return recommended.has(place.id);
+      if (placeFilter === 'ps') return place.island === 'Porto Santo';
+      if (placeFilter === 'mine') return place.items.some(({ s }) => got(s.id));
+      return true;
+    });
+    const f = id => `<button type="button" data-place-filter="${id}" aria-pressed="${placeFilter === id}">${t('filter.' + id)}</button>`;
+    el.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1><p class="lead">${t('places.lead')}</p></div><div class="filters" role="group" aria-label="${esc(t('filter.group'))}">${f('all')}${f('recommended')}${f('ps')}${f('mine')}</div><div class="trail-grid">${visible.map(place => {
       const n = place.items.filter(({ s }) => got(s.id)).length;
       return `<a class="trail-card" href="#/places/${place.id}"><span class="trail-card-art">${photoImg(place, place.photo)}</span><span class="trail-card-body"><h3>${esc(place.name)}</h3><span class="meta">${esc(place.island)} &middot; ${t('stickers', { n: place.items.length })}</span><span class="trail-card-foot"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${n}/${place.items.length}</span></span></a>`;
-    }).join('')}</div></div>`;
+    }).join('') || `<p class="empty-state">${t('places.filterEmpty')}</p>`}</div></div>`;
     return;
   }
   const place = albums.find(x => x.id === id);
   if (!place) { el.innerHTML = `<div class="wrap page-head"><h1>${t('places.empty')}</h1><a href="#/places">${t('places.open')}</a></div>`; return; }
   const n = place.items.filter(({ s }) => got(s.id)).length;
-  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p><div class="progress-row"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div></div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap"><section class="section"><div class="story-grid">${place.items.map(({ s, trail }) => {
+  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p><div class="progress-row"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div></div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap"><section class="section"><div class="section-title"><h2>${esc(EN({ en: 'Discover ' + place.name, pt: 'Descobrir ' + place.name }))}</h2></div><div class="story-grid">${(PLACE_INFO[place.id] || []).map(info => `<article class="info-card story-card"><h3>${esc(EN(info.title))}</h3><p>${esc(EN(info.text))}</p><a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(EN({ en: 'Read more', pt: 'Saber mais' }))}</a></article>`).join('')}</div></section><section class="section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div>${place.items.map(({ s, trail }) => {
     const c = s.info;
-    return `<div class="info-card story-card"><span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}</span><h3>${esc(EN(c.title))}</h3>${c.place ? `<p class="muted">${esc(EN(c.place))}</p>` : ''}<p>${esc(EN(c.story))}</p>${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}${c.source ? `<p class="muted">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}<ul>${s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('')}</ul><a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></div>`;
-  }).join('')}</div></section><section class="section pr15-sticker-section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div><div class="story-cromos pr15-stickers">${place.items.map(({ s, trail }) => cromoHTML(s, trail)).join('')}</div></section></div>`;
+    return `<article class="place"><div class="place-sticker">${cromoHTML(s, trail)}</div><div class="info-card story-card place-card"><span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}</span><h3>${esc(EN(c.title))}</h3>${c.place ? `<p class="muted">${esc(EN(c.place))}</p>` : ''}<p>${esc(EN(c.story))}</p>${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}${c.source ? `<p class="muted">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}<ul>${s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('')}</ul><a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></div></article>`;
+  }).join('')}</section></div>`;
 }
 
 function renderAlbum() {
@@ -1084,6 +1110,7 @@ document.addEventListener('click', e => {
   else if (d.cromo) openCromo(d.cromo);
   else if (d.closePanel !== undefined) closePanel();
   else if (d.filter) { filter = d.filter; renderTrails(); }
+  else if (d.placeFilter) { placeFilter = d.placeFilter; renderPlaces(); }
   else if (d.here) startCollect(d.here);
   else if (d.demo) { if (resting_(STOPS.get(d.demo).s)) showRest(d.demo); else openCamera(d.demo, true); }
   else if (d.demoSelect !== undefined) { const id = $('#demo-stop').value; if (resting_(STOPS.get(id).s)) showRest(id); else openCamera(id, true); }
