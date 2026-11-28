@@ -622,8 +622,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Ribeira da Janela in Madeira.",
-      "pt": "Descubra Ribeira da Janela na Madeira."
+      "en": "A small valley village at the end of PR 15, on Madeira's longest river, that lost most of its people in the 1960s.",
+      "pt": "Uma pequena freguesia no fim do PR 15, junto à ribeira mais comprida da Madeira, que perdeu a maior parte da população nos anos 60."
     },
     "photo": {
       "file": "img/vilas/01_ribeira-da-janela.jpg",
@@ -638,8 +638,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Seixal in Madeira.",
-      "pt": "Descubra Seixal na Madeira."
+      "en": "North-coast village between São Vicente and Porto Moniz with one of Madeira's few natural black-sand beaches and lava pools.",
+      "pt": "Freguesia da costa norte entre São Vicente e Porto Moniz, com uma das poucas praias de areia preta natural da Madeira e piscinas de lava."
     },
     "photo": {
       "file": "img/vilas/02_seixal.jpg",
@@ -654,8 +654,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Achadas da Cruz in Madeira.",
-      "pt": "Descubra Achadas da Cruz na Madeira."
+      "en": "Clifftop village in the far north-west whose cable car drops down the steep slope to Fajã da Quebrada Nova, a quiet farming strip by the sea.",
+      "pt": "Freguesia no alto da falésia, no extremo noroeste, cujo teleférico desce a encosta até à Fajã da Quebrada Nova, uma faixa agrícola tranquila junto ao mar."
     },
     "photo": {
       "file": "img/vilas/03_achadas-da-cruz.jpg",
@@ -670,8 +670,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Ponta do Pargo in Madeira.",
-      "pt": "Descubra Ponta do Pargo na Madeira."
+      "en": "The westernmost parish of Madeira, thinly populated, with a 1922 lighthouse on a high cliff and wide sunset views.",
+      "pt": "A freguesia mais ocidental da Madeira, pouco povoada, com um farol de 1922 numa arriba alta e um pôr do sol largo."
     },
     "photo": {
       "file": "img/vilas/04_ponta-do-pargo.jpg",
@@ -686,8 +686,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Paul do Mar in Madeira.",
-      "pt": "Descubra Paul do Mar na Madeira."
+      "en": "A fishing village squeezed between the sea and the cliffs, once reached only by sea, now known to surfers.",
+      "pt": "Uma vila piscatória entre o mar e a falésia, em tempos acessível só por mar, hoje conhecida dos surfistas."
     },
     "photo": {
       "file": "img/vilas/05_paul-do-mar.jpg",
@@ -702,8 +702,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Jardim do Mar in Madeira.",
-      "pt": "Descubra Jardim do Mar na Madeira."
+      "en": "The smallest parish of Calheta, on a fajã under the cliffs: narrow lanes, gardens and one of Europe's best-known surf breaks.",
+      "pt": "A freguesia mais pequena da Calheta, numa fajã sob as escarpas: veredas estreitas, quintais e uma das ondas de surf mais conhecidas da Europa."
     },
     "photo": {
       "file": "img/vilas/06_jardim-do-mar.jpg",
@@ -718,8 +718,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Fajã dos Padres in Madeira.",
-      "pt": "Descubra Fajã dos Padres na Madeira."
+      "en": "A strip of orchards at the foot of the cliffs west of Cabo Girão, reached by a short cable car from Quinta Grande.",
+      "pt": "Uma faixa de pomares no sopé da falésia, a oeste do Cabo Girão, a que se chega por um curto teleférico desde a Quinta Grande."
     },
     "photo": {
       "file": "img/vilas/07_faja-dos-padres.jpg",
@@ -734,8 +734,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Serra de Água in Madeira.",
-      "pt": "Descubra Serra de Água na Madeira."
+      "en": "A mountain village in the central valley that cuts Madeira in two, ringed by high peaks and farm terraces, on the way to Encumeada.",
+      "pt": "Uma freguesia de montanha no vale central que corta a Madeira ao meio, rodeada de picos altos e poios agrícolas, a caminho da Encumeada."
     },
     "photo": {
       "file": "img/vilas/08_serra-de-agua.jpg",
@@ -750,8 +750,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Ponta Delgada in Madeira.",
-      "pt": "Descubra Ponta Delgada na Madeira."
+      "en": "A sleepy north-coast parish with an old fishing tradition, a sea-water pool complex and the church of Senhor Bom Jesus, home to one of Madeira's oldest pilgrimages.",
+      "pt": "Uma freguesia pacata da costa norte, com tradição de pesca, um complexo balnear de água salgada e a igreja do Senhor Bom Jesus, palco de uma das romarias mais tradicionais da Madeira."
     },
     "photo": {
       "file": "img/vilas/09_ponta-delgada.jpg",
@@ -766,8 +766,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Boaventura in Madeira.",
-      "pt": "Descubra Boaventura na Madeira."
+      "en": "A small, quiet mountain parish on the north coast, set in green valleys cut by streams; a parish of its own since 1836.",
+      "pt": "Uma pequena e pacata freguesia de montanha na costa norte, entre vales verdes rasgados por ribeiras; freguesia autónoma desde 1836."
     },
     "photo": {
       "file": "img/vilas/10_boaventura.jpg",
@@ -782,8 +782,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Arco de São Jorge in Madeira.",
-      "pt": "Descubra Arco de São Jorge na Madeira."
+      "en": "A small parish between São Jorge and Boaventura, separated from São Jorge in 1676, known for its large rose garden.",
+      "pt": "Uma pequena freguesia entre São Jorge e a Boaventura, separada de São Jorge em 1676, conhecida pelo seu grande roseiral."
     },
     "photo": {
       "file": "img/vilas/11_arco-de-sao-jorge.jpg",
@@ -798,8 +798,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore São Jorge in Madeira.",
-      "pt": "Descubra São Jorge na Madeira."
+      "en": "North-coast parish with the largest Baroque church in Madeira, a 1959 lighthouse and the island's only working water-powered sawmill.",
+      "pt": "Freguesia da costa norte com a maior igreja barroca da Madeira, um farol de 1959 e a única serra de água em funcionamento na ilha."
     },
     "photo": {
       "file": "img/vilas/12_sao-jorge.jpg",
@@ -814,8 +814,8 @@ PLACE_ALBUMS.push(...[
     "island": "Madeira",
     "stops": [],
     "description": {
-      "en": "Explore Porto da Cruz in Madeira.",
-      "pt": "Descubra Porto da Cruz na Madeira."
+      "en": "North-east village where houses run down to the sea under green cliffs, at the end of the Larano path, with a working steam-powered cane mill.",
+      "pt": "Freguesia do nordeste com casas a descer até ao mar sob falésias verdes, no fim da Vereda do Larano, com um engenho de cana a vapor ainda a trabalhar."
     },
     "photo": {
       "file": "img/vilas/13_porto-da-cruz.jpg",
@@ -841,7 +841,21 @@ const PLACE_INFO = {
     { title: { en: 'Northern Porto Santo', pt: 'Norte do Porto Santo' }, text: { en: 'Camacha is a locality in the north of Porto Santo, on the way towards Fonte da Areia and the north coast.', pt: 'A Camacha é uma localidade no norte do Porto Santo, no caminho para a Fonte da Areia e a costa norte.' }, url: 'https://visitportosanto.app/en/lieux/sitio_camacha' },
     { title: { en: 'Rural heritage', pt: 'Património rural' }, text: { en: 'The Cardina Museum preserves objects and models connected to the island’s rural life, including agricultural tools and traditional water fountains. The museum asks visitors to arrange visits in advance.', pt: 'O Museu Cardina preserva objetos e maquetas ligados à vida rural da ilha, incluindo ferramentas agrícolas e fontanários tradicionais. A visita requer marcação prévia.' }, url: 'https://meetportosanto.pt/en/descobrir-detalhe.php?id=16' },
     { title: { en: 'Windmills and island life', pt: 'Moinhos e vida na ilha' }, text: { en: 'The museum building evokes the windmills that were once found across Porto Santo, offering a glimpse into the island’s agricultural past.', pt: 'O edifício do museu evoca os moinhos de vento que existiam por toda a ilha e dá a conhecer parte do passado agrícola do Porto Santo.' }, url: 'https://meetportosanto.pt/descobrir-detalhe.php?id=16' }
-  ]
+  ],
+  // Visitor notes for the quieter villages, from Elvio's quiet-villages list (drafts: check before launch).
+  "ribeira-da-janela": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "The islet with a 'window' at the river mouth. The old barrel path down from the Fanal road (PR 15). Verdelho vines on the valley terraces.", "pt": "O ilhéu com uma 'janela' na foz da ribeira. O antigo caminho dos barris desde a estrada do Fanal (PR 15). Vinha de Verdelho nos poios do vale."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays; the river mouth is calmer in the morning. Car via the north coast road; PR 15 is one-way, so plan a pick-up.", "pt": "Dias de semana; a foz é mais calma de manhã. Carro pela estrada da costa norte; o PR 15 é só de ida, combine uma recolha."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: local Verdelho, with an alcohol-free option. Strong winter currents at the river mouth: stay on the islet walkway.", "pt": "Para provar: verdelho local, com opção sem álcool. Correntes fortes no inverno na foz: fique no passadiço do ilhéu."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}],
+  "seixal": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Praia do Porto do Seixal, black sand under green cliffs. Poças das Lesmas lava pools, with a lava arch. Gateway to laurel forest walks.", "pt": "Praia do Porto do Seixal, areia preta sob falésias verdes. Poças das Lesmas, piscinas de lava com um arco. Porta de entrada para percursos na Laurissilva."}, "url": "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/seixal-beach"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Busy on summer afternoons and with tours: come at sunrise or out of season. Car or bus from Funchal via São Vicente; parking fills early in summer.", "pt": "Cheio nas tardes de verão e com excursões: venha ao nascer do sol ou fora da época alta. Carro ou autocarro do Funchal por São Vicente; o estacionamento enche cedo no verão."}, "url": "https://www.portugalvisitor.com/madeira/seixal-guide"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: north-coast wine from small family vineyards. Check sea conditions before swimming at the beach or the pools.", "pt": "Para provar: vinho da costa norte de pequenas vinhas familiares. Verifique o estado do mar antes de nadar na praia ou nas piscinas."}, "url": "https://www.e-konomista.pt/praia-do-seixal/"}],
+  "achadas-da-cruz": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Cable car to Fajã da Quebrada Nova, a moving viewpoint. Achadas da Cruz viewpoint over the calhau. Small fields and huts on the fajã.", "pt": "Teleférico até à Fajã da Quebrada Nova, um miradouro em movimento. Miradouro das Achadas da Cruz sobre o calhau. Pequenos campos e palheiros na fajã."}, "url": "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/teleferico-das-achadas-da-cruz/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekday mornings; check the cable car is running before you go. Car, about 1h15 from Funchal; follow the 'Teleférico' signs.", "pt": "Manhãs de semana; confirme que o teleférico está a funcionar antes de ir. Carro, cerca de 1h15 do Funchal; siga as placas 'Teleférico'."}, "url": "https://www.portomoniz.pt/en/visit/points-interest/cable-car"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: café-restaurant at the top station. Protected area (ZEC Achadas da Cruz). The walking path down is very steep.", "pt": "Para provar: bar-restaurante junto à estação de cima. Área protegida (ZEC Achadas da Cruz). A vereda a pé é muito íngreme."}, "url": "https://www.komoot.com/highlight/210227"}],
+  "ponta-do-pargo": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Ponta do Pargo lighthouse (1922) and its small lighthouse museum. Sunset from the lighthouse viewpoint. Garganta Funda waterfall viewpoint, north of the lighthouse.", "pt": "Farol da Ponta do Pargo (1922) e o seu pequeno núcleo museológico. Pôr do sol no miradouro do farol. Miradouro da Garganta Funda, a norte do farol."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-farol-da-ponta-do-pargo/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "The lighthouse is popular at sunset; the village and the cliff paths stay quiet. Car, west of Calheta.", "pt": "O farol tem gente ao pôr do sol; a freguesia e as veredas da falésia continuam calmas. Carro, a oeste da Calheta."}, "url": "https://en.wikipedia.org/wiki/Ponta_do_Pargo"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés; farming parish. Cliff edges with no barriers away from the viewpoint.", "pt": "Para provar: cafés da freguesia; terra agrícola. Bordas de falésia sem proteção fora do miradouro."}, "url": "https://maps.adac.de/poi/ponta-do-pargo"}],
+  "paul-do-mar": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "One of Madeira's important fishing centres; chimney of the old fish factory. Santo Amaro parish church. Coastal walk to Jardim do Mar.", "pt": "Um dos centros piscatórios importantes da Madeira; chaminé da antiga fábrica. Igreja de Santo Amaro. Caminho costeiro até ao Jardim do Mar."}, "url": "https://visitmadeira.com/en/where-to-go/madeira/west-coast/calheta/paul-do-mar/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays outside summer; surfers come in winter swells. Car, about 45 min from Funchal; road down from Fajã da Ovelha or along the coast from Jardim do Mar.", "pt": "Dias de semana fora do verão; os surfistas vêm com as ondulações de inverno. Carro, cerca de 45 min do Funchal; estrada a descer da Fajã da Ovelha ou pela costa desde o Jardim do Mar."}, "url": "https://en.wikipedia.org/wiki/Paul_do_Mar"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: fresh fish of the day. Big waves on the sea wall in winter storms.", "pt": "Para provar: peixe fresco do dia. Mar alto no paredão em temporais de inverno."}, "url": "https://en.wikipedia.org/wiki/Paul_do_Mar"}],
+  "jardim-do-mar": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Lanes between houses and gardens. Jardim do Mar viewpoint at the village entrance. PR 20 Vereda do Jardim do Mar, 1.9 km down from Prazeres.", "pt": "Veredas entre casas e quintais. Miradouro do Jardim do Mar à entrada da freguesia. PR 20 Vereda do Jardim do Mar, 1,9 km a descer desde os Prazeres."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-jardim-do-mar/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Busier in summer; quiet on winter weekdays apart from surfers. Car via Prazeres, or on foot down PR 20 (about 500 m drop).", "pt": "Mais gente no verão; calmo nos dias de semana de inverno, tirando os surfistas. Carro pelos Prazeres, ou a pé pelo PR 20 (cerca de 500 m de desnível)."}, "url": "https://aldeiasportuguesas.pt/ilha-da-madeira/calheta/jardim-do-mar/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: seafront cafés. Mostly older residents: keep noise down in the lanes.", "pt": "Para provar: cafés à beira-mar. População sobretudo idosa: respeite o sossego nas veredas."}, "url": "https://www.dnoticias.pt/2021/8/7/272130-obras-quebram-a-pacatez-que-cativa-residentes-e-moradores-do-jardim-do-mar/"}],
+  "faja-dos-padres": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Cable car down the cliff face. Walk through the fruit orchards. Pebble beach and sea swimming.", "pt": "Teleférico pela encosta da falésia. Passeio pelos pomares. Calhau e banhos de mar."}, "url": "https://visitmadeira.com/pt/meios-de-transporte/teleferico-da-faja-dos-padres/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Arrive when it opens (10:00). Car via Quinta Grande or bus 255, then the cable car down. Check its timetable before you go.", "pt": "Chegue à abertura (10h). Carro pela Quinta Grande ou autocarro 255, depois o teleférico. Confirme o horário antes de ir."}, "url": "https://comiviajeros.com/?p=85880"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: restaurant on the fajã with its own produce. Private estate with a paid cable car: check prices before you go.", "pt": "Para provar: restaurante na fajã com produtos próprios. Propriedade privada com teleférico pago: confirme os preços antes de ir."}, "url": "https://comiviajeros.com/?p=85880"}],
+  "serra-de-agua": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Terraced valley under the central peaks. Close to Encumeada and PR 22 Chão dos Louros. Produce grown on the terraces.", "pt": "Vale em socalcos sob os picos centrais. Perto da Encumeada e do PR 22 Chão dos Louros. Produtos cultivados nos poios."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Any weekday; clouds often lift in the late morning. Car on the road from Ribeira Brava to São Vicente.", "pt": "Qualquer dia de semana; as nuvens costumam levantar ao fim da manhã. Carro na estrada da Ribeira Brava para São Vicente."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: mountain café at Encumeada. Mountain weather changes fast; carry a layer.", "pt": "Para provar: café de montanha na Encumeada. O tempo na serra muda depressa; leve um agasalho."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}],
+  "ponta-delgada": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Church of Senhor Bom Jesus (16th-century origins). Bathing complex: two salt-water pools and a sheltered beach. Caminho da Entrosa cliffside path.", "pt": "Igreja do Senhor Bom Jesus (origem no século XVI). Complexo balnear: duas piscinas de água salgada e uma praia abrigada. Caminho da Entrosa, sobre a falésia."}, "url": "https://www.visitmadeira.com/en-gb/explore/detalhe/ponta-delgada-bathing-complex"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year except the Senhor Bom Jesus festival (late August to early September). Car on the north coast road, 6 km east of São Vicente; bus line 6 (Rodoeste).", "pt": "Calmo todo o ano, exceto na festa do Senhor Bom Jesus (fim de agosto, início de setembro). Carro pela estrada da costa norte, 6 km a leste de São Vicente; linha 6 (Rodoeste)."}, "url": "https://madeira600.pt/en-gb/homepage-2/church-of-bom-jesus"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés and the bathing complex terrace. During the pilgrimage the village is full: choose another time for a quiet visit.", "pt": "Para provar: cafés da freguesia e a esplanada do complexo balnear. Durante a romaria a freguesia enche: escolha outra altura para uma visita calma."}, "url": "https://madeira.rtp.pt/?p=162873"}],
+  "boaventura": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "The deep valley of the Ribeira da Boaventura. The 'Entrosa', the old zigzag road to Arco de São Jorge. Boaventura islets seen from the coast.", "pt": "O vale profundo da Ribeira da Boaventura. A 'Entrosa', a antiga estrada em ziguezague para o Arco de São Jorge. Os ilhéus da Boaventura vistos da costa."}, "url": "https://visitmadeira.com/fr/ou-aller/madere/cote-nord/sao-vicente/boaventura/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year. Car, 9.5 km east of São Vicente on the regional road.", "pt": "Calmo todo o ano. Carro, 9,5 km a leste de São Vicente pela estrada regional."}, "url": "https://en.wikipedia.org/wiki/Boaventura,_S%C3%A3o_Vicente"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village café; fruit and farm produce. Narrow roads; park only in marked places.", "pt": "Para provar: café da freguesia; fruta e produtos da terra. Estradas estreitas; estacione só em locais marcados."}, "url": "https://abm.madeira.gov.pt/wp-content/uploads/2019/07/Desdobravel_S_Vicente_2019_Ing.pdf"}],
+  "arco-de-sao-jorge": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Roseiral da Quinta do Arco, open April to December. Beira da Quinta viewpoint over the north coast.", "pt": "Roseiral da Quinta do Arco, aberto de abril a dezembro. Miradouro da Beira da Quinta sobre a costa norte."}, "url": "https://visitmadeira.com/pt/o-que-fazer/apaixonados-por-cultura/jardins/quinta-do-arco-em-sao-jorge/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Late spring for the roses, on a weekday. Car on the north coast road between São Vicente and Santana.", "pt": "Fim da primavera para as rosas, num dia de semana. Carro pela estrada da costa norte entre São Vicente e Santana."}, "url": "https://en.wikipedia.org/wiki/Quinta_do_Arco"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: tea house at the rose garden. The rose garden is part of a hotel: check opening hours and entry fee.", "pt": "Para provar: casa de chá no roseiral. O roseiral faz parte de um hotel: confirme horário e entrada."}, "url": "https://elucidariomadeirense.pt/en/articles/252"}],
+  "sao-jorge": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "São Jorge parish church, Madeira's largest Baroque church. Ponta de São Jorge lighthouse (1959). Serragem da Achadinha, a working water sawmill. Vigia viewpoint, once used to spot whales.", "pt": "Igreja Matriz de São Jorge, a maior igreja barroca da Madeira. Farol da Ponta de São Jorge (1959). Serragem da Achadinha, serra de água em funcionamento. Miradouro da Vigia, antigo posto de observação de baleias."}, "url": "https://www.visitmadeira.com/pt/onde-ir/madeira/costa-norte/santana/igreja-matriz-de-sao-jorge/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year; most visitors stop only in Santana. Car, a few minutes west of Santana.", "pt": "Calmo todo o ano; a maioria dos visitantes fica-se por Santana. Carro, poucos minutos a oeste de Santana."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/pontos-de-interesse-em-santana/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés. Church: respect mass times.", "pt": "Para provar: cafés da freguesia. Igreja: respeite os horários da missa."}, "url": "https://visitmadeira.com/en/where-to-go/madeira/north-coast/santana/vigia-viewpoint/"}],
+  "porto-da-cruz": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Steam-powered sugar cane mill. End of the Vereda do Larano from Boca do Risco. Black-sand beach and big waves.", "pt": "Engenho de cana-de-açúcar a vapor. Fim da Vereda do Larano desde a Boca do Risco. Praia de areia preta e ondas fortes."}, "url": "https://visitmadeira.com/en/blog/hannah-and-nick/5-charming-villages-in-madeira-you-can-t-miss/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays outside the cane harvest (spring). Car, about 30 min from Funchal.", "pt": "Dias de semana fora da safra da cana (primavera). Carro, cerca de 30 min do Funchal."}, "url": "https://www.islands.com/1884244/porto-da-cruz-hidden-village-portugal-madeira-island-black-sand-bold-wave-quiet-moment"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: cane juice and rum, with an alcohol-free option. Rockfalls on the cliff path to Boca do Risco. If you drive, do not drink.", "pt": "Para provar: sumo de cana e rum, com opção sem álcool. Derrocadas no caminho da falésia até à Boca do Risco. Se conduzir, não beba."}, "url": "https://www.islands.com/1884244/porto-da-cruz-hidden-village-portugal-madeira-island-black-sand-bold-wave-quiet-moment"}]
 };
 function renderPlaces(id) {
   const el = $('#view-places');
