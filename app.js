@@ -643,9 +643,9 @@ PLACE_ALBUMS.push(...[
     },
     "photo": {
       "file": "img/vilas/02_seixal.jpg",
-      "author": "GualdimG",
+      "author": "Giladtop",
       "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File%3ABa%C3%ADa_do_Seixal_Seixal_01.jpg"
+      "source": "https://commons.wikimedia.org/wiki/File%3ASeixal_-_Fonten%C3%A1rio_de_Santo_Ant%C3%B3nio_-_2025-10-02_19-58-37_001.JPG"
     }
   },
   {
