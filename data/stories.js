@@ -384,5 +384,307 @@ window.STORIES = {
         }
       }
     ]
+  },
+
+  /* ------------------------------------------------------------------
+     Vereda do Larano · From Cliff to Glass
+     Content from the mentor's "Porto da Cruz (Larano)" trail briefing (Elucidário Madeirense
+     and press sources listed below) plus the Lusa report on the borracheiros.
+     Coordinates: only Boca do Risco is confirmed (Trailforks). The others are planning
+     ESTIMATES, not for navigation. Chapters 3 and 4 are in Porto da Cruz, off the trail line
+     that the app has (Boca do Risco → Larano). The filter interactions are creative.
+     ------------------------------------------------------------------ */
+  'larano': {
+    slug: 'cliff-to-glass',
+    status: 'playable',
+    title: { en: 'From Cliff to Glass', pt: 'Da Falésia ao Copo' },
+    character: { en: 'The wine carriers of Porto da Cruz', pt: 'Os borracheiros do Porto da Cruz' },
+    area: { en: 'Machico to Porto da Cruz, north-east coast', pt: 'De Machico ao Porto da Cruz, costa nordeste' },
+    summary: {
+      en: 'Walk the cliff path from Boca do Risco to Larano in the footsteps of the men who carried wine in goatskins, then finish in Porto da Cruz at the steam mill with a glass of cane juice.',
+      pt: 'Faça o caminho da falésia da Boca do Risco ao Larano nos passos dos homens que carregavam vinho em peles de cabra e termine no Porto da Cruz, no engenho a vapor, com um copo de sumo de cana.'
+    },
+    intro: {
+      en: 'Before the roads, wine left Porto da Cruz on people’s backs. The path over Boca do Risco links the north coast to Machico, and the village at its end still runs a steam-powered cane mill. Four stickers follow that journey from the cliff to the glass.',
+      pt: 'Antes das estradas, o vinho saía do Porto da Cruz às costas. O caminho pela Boca do Risco liga a costa norte a Machico, e a freguesia no seu final ainda tem um engenho de cana a vapor. Quatro cromos seguem essa viagem da falésia ao copo.'
+    },
+    connection: {
+      en: 'A former borracheiro from Porto da Cruz told the Lusa news agency in 2022 how groups of ten to fifteen men left at night to carry wine in goatskins to Funchal, Machico and Caniçal. The Engenhos do Norte mill in Porto da Cruz has worked with steam since 1927. The Elucidário Madeirense records that the first explorers raised a cross in the cove that served as the port, which gave the parish its name.',
+      pt: 'Um antigo borracheiro do Porto da Cruz contou à agência Lusa, em 2022, como grupos de dez a quinze homens saíam ainda de noite para levar vinho em borrachos até ao Funchal, a Machico e ao Caniçal. O engenho dos Engenhos do Norte, no Porto da Cruz, trabalha a vapor desde 1927. O Elucidário Madeirense regista que os primeiros exploradores ergueram uma cruz na enseada que servia de porto, o que deu nome à freguesia.'
+    },
+    whyAlternative: {
+      en: 'The path looks over the same São Lourenço peninsula as the crowded PR 8, from a quieter side, and it ends in a village where walkers can stop and spend time.',
+      pt: 'O caminho tem vista para a mesma península de São Lourenço do concorrido PR 8, de um lado mais calmo, e termina numa freguesia onde quem caminha pode parar e ficar.'
+    },
+    durationText: {
+      en: 'About 11 km and 3h30 to 4h from Machico to Porto da Cruz (the app’s line covers the 4.6 km from Boca do Risco to Larano)',
+      pt: 'Cerca de 11 km e 3h30 a 4h de Machico ao Porto da Cruz (o traçado da app cobre os 4,6 km da Boca do Risco ao Larano)'
+    },
+    routeNote: {
+      en: 'This is not a classified PR trail. Machico council reported it restricted after rockfalls: check the current status before going, and never continue onto a closed section.',
+      pt: 'Não é um percurso PR classificado. A Câmara de Machico deu-o como condicionado depois de derrocadas: confirme o estado atual antes de ir e nunca continue por um troço fechado.'
+    },
+    pointsNote: {
+      en: 'Only the Boca do Risco point is confirmed. The Larano and mill points are estimates. The last chapter has no GPS point: it opens with the QR code of a participating business in Porto da Cruz.',
+      pt: 'Só o ponto da Boca do Risco está confirmado. Os pontos do Larano e do engenho são estimativas. O último capítulo não tem ponto GPS: abre com o código QR de um negócio participante no Porto da Cruz.'
+    },
+    evidence: {
+      en: 'The borracheiros, the 1927 steam mill and the origin of the name Porto da Cruz are documented in the sources. That the carriers used this exact path, the flying cap, the sip from the goatskin, the steam whistle and the cane-juice toast are creative proposals. “Mouth of risk” is only a literal translation of the place name, not a documented origin.',
+      pt: 'Os borracheiros, o engenho a vapor de 1927 e a origem do nome Porto da Cruz estão documentados nas fontes. Que os borracheiros usassem exatamente este caminho, o boné que voa, o gole do borracho, o apito a vapor e o brinde de sumo de cana são propostas criativas. «Boca do risco» é lida aqui só à letra, não como origem documentada do nome.'
+    },
+    facts: [
+      { value: { en: '4.6 km', pt: '4,6 km' }, label: { en: 'Boca do Risco to Larano (app line)', pt: 'da Boca do Risco ao Larano (traçado da app)' } },
+      { value: { en: '4', pt: '4' }, label: { en: 'story chapters', pt: 'capítulos da história' } },
+      { value: { en: '1927', pt: '1927' }, label: { en: 'steam mill at the finish', pt: 'engenho a vapor no final' } }
+    ],
+    safety: [
+      { en: 'Exposed cliff path with sheer drops and no railings. Do not walk it in rain, strong wind or with vertigo, and never stop on the narrow sections.',
+        pt: 'Caminho de falésia exposto, com precipícios e sem proteções. Não o faça com chuva, vento forte ou vertigens e nunca pare nos troços estreitos.' },
+      { en: 'Open the camera only at a wide, safe spot, well away from the edge. The wind in the filter is an effect: hold on to your real hat.',
+        pt: 'Abra a câmara só num sítio largo e seguro, bem longe da berma. O vento do filtro é um efeito: segure o seu chapéu verdadeiro.' },
+      { en: 'Carry at least 1.5 litres of water: there is none on the cliffs.',
+        pt: 'Leve pelo menos 1,5 litros de água: não há nenhuma nas falésias.' },
+      { en: 'Cane juice and any agreed drink unlock the same last filter: nobody needs alcohol to finish the story.',
+        pt: 'O sumo de cana e qualquer bebida combinada desbloqueiam o mesmo filtro final: ninguém precisa de álcool para terminar a história.' }
+    ],
+    sources: [
+      { label: { en: 'Lusa / Agroportal — a former borracheiro recalls carrying wine on his back (4 September 2022)', pt: 'Lusa / Agroportal — antigo borracheiro recorda o transporte de vinho às costas (4 de setembro de 2022)' },
+        url: 'https://www.agroportal.pt/antigo-borracheiro-recorda-vida-dura-do-transporte-de-vinho-as-costas-na-madeira/' },
+      { label: { en: 'Elucidário Madeirense — Porto da Cruz', pt: 'Elucidário Madeirense — Porto da Cruz' }, url: 'https://elucidariomadeirense.pt/en/articles/2862' },
+      { label: { en: 'Elucidário Madeirense — Mills', pt: 'Elucidário Madeirense — Engenhos' }, url: 'https://elucidariomadeirense.pt/en/articles/1223' },
+      { label: { en: 'Diário de Notícias — Madeira rum and the Porto da Cruz mill', pt: 'Diário de Notícias — o rum da Madeira e o engenho do Porto da Cruz' }, url: 'https://www.dn.pt/viver/rum-a-mais-doce-historia-da-madeira-16962341.html' },
+      { label: { en: 'Visit Machico — Vereda da Boca do Risco and Larano', pt: 'Visit Machico — Vereda da Boca do Risco e Larano' }, url: 'https://www.visitmachico.com/sentir/natureza-terra/veredas-e-levadas/d/886-vereda-da-boca-do-risco-e-larano' },
+      { label: { en: 'Trailforks — Boca do Risco (position)', pt: 'Trailforks — Boca do Risco (posição)' }, url: 'https://trailforks.com/trails/vereda-boca-do-risco' }
+    ],
+    chapters: [
+      {
+        id: 'larano-h1', n: 1,
+        title: { en: 'The Mouth of Risk', pt: 'A Boca do Risco' },
+        place: { en: 'Boca do Risco, the gap above the north coast', pt: 'Boca do Risco, a portela sobre a costa norte' },
+        quote: { en: '“One step through the gap and the whole north coast opens. Hold on to your cap.”', pt: '«Um passo pela portela e toda a costa norte se abre. Segure o boné.»' },
+        story: {
+          en: 'The climb from Machico ends at a gap in the ridge. On the other side the cliffs fall to the Atlantic and the path turns west towards Porto da Cruz, with the São Lourenço peninsula behind you. The camera puts you in front of that coast and lets the wind do the rest.',
+          pt: 'A subida desde Machico termina numa portela na crista. Do outro lado as falésias caem para o Atlântico e o caminho vira para oeste, em direção ao Porto da Cruz, com a península de São Lourenço atrás de si. A câmara põe-no em frente a essa costa e deixa o vento fazer o resto.'
+        },
+        source: { en: 'Visit Machico — Vereda da Boca do Risco and Larano; position from Trailforks', pt: 'Visit Machico — Vereda da Boca do Risco e Larano; posição do Trailforks' },
+        notice: { en: 'The backdrop is a real photo of this coast (Gerda Arendt, CC BY-SA 4.0). The gulls, the gust and the flying cap are effects.', pt: 'O fundo é uma fotografia real desta costa (Gerda Arendt, CC BY-SA 4.0). As gaivotas, a rajada e o boné que voa são efeitos.' },
+        filter: {
+          id: 'risco-wind',
+          en: 'Mouth of Risk: the real coast seen from the path appears behind the visitor, with sea haze and gulls. Everyone gets a hiking cap. Opening the mouth calls a gust: wind streaks cross the frame and the cap flies away and comes back.',
+          pt: 'Boca do Risco: a costa real vista do caminho aparece atrás do visitante, com bruma do mar e gaivotas. Todos recebem um boné. Abrir a boca chama uma rajada: riscos de vento atravessam a imagem e o boné voa e regressa.'
+        },
+        unlock: { type: 'gps', radiusM: 150,
+          points: [{ lat: 32.75536, lon: -16.77240, label: { en: 'Boca do Risco', pt: 'Boca do Risco' }, status: 'confirmed' }] },
+        tier: 'hidden', km: 0, offTrail: false
+      },
+      {
+        id: 'larano-h2', n: 2,
+        title: { en: 'The Wine Carriers', pt: 'Os Borracheiros' },
+        place: { en: 'Larano, where the cliff path meets the road', pt: 'Larano, onde o caminho da falésia chega à estrada' },
+        quote: { en: '“Ten or fifteen of us, out before dawn, with the wine on our backs.”', pt: '«Dez ou quinze, saídos ainda de noite, com o vinho às costas.»' },
+        story: {
+          en: 'A borracho is a whole goatskin, cleaned, turned inside out and dried in the sun, used to carry wine. Borracheiros from Porto da Cruz walked in groups to Funchal, Machico and Caniçal, sometimes with the owner alongside to make sure all the wine arrived. Roads and fewer vineyards ended the trade; a local cultural group keeps its memory.',
+          pt: 'Um borracho é uma pele de cabra inteira, limpa, virada do avesso e seca ao sol, usada para transportar vinho. Os borracheiros do Porto da Cruz seguiam em grupo até ao Funchal, a Machico e ao Caniçal, por vezes com o patrão ao lado para garantir que o vinho chegava todo. As estradas e a redução da vinha acabaram com o ofício; um grupo cultural da terra mantém a memória.'
+        },
+        source: { en: 'Lusa / Agroportal — interview with a former borracheiro (2022)', pt: 'Lusa / Agroportal — entrevista a um antigo borracheiro (2022)' },
+        notice: { en: 'The source does not say which paths the carriers took: placing them on this one is a creative choice. The quote is a paraphrase of the interview, not a literal citation. Provisional location.', pt: 'A fonte não diz que caminhos os borracheiros seguiam: colocá-los neste é uma escolha criativa. A citação é uma paráfrase da entrevista, não uma transcrição. Localização provisória.' },
+        filter: {
+          id: 'borracho',
+          en: 'The wine carrier: each visitor carries a goatskin on a strap. Tilting the head makes it slosh; opening the mouth sends a thin stream of grape must from the spout to the mouth, and a long sip earns a “Saúde!”.',
+          pt: 'O borracheiro: cada visitante leva um borracho a tiracolo. Inclinar a cabeça fá-lo balançar; abrir a boca lança um fio de mosto do gargalo até à boca, e um gole comprido vale um «Saúde!».'
+        },
+        unlock: { type: 'gps', radiusM: 150, provisional: true,
+          points: [{ lat: 32.76147, lon: -16.80457, label: { en: 'Larano, end of the app’s trail line', pt: 'Larano, fim do traçado da app' }, status: 'estimate' }] },
+        tier: 'hidden', km: 4.6, offTrail: false
+      },
+      {
+        id: 'larano-h3', n: 3,
+        title: { en: 'Steam Since 1927', pt: 'A Vapor Desde 1927' },
+        place: { en: 'Engenhos do Norte, Porto da Cruz seafront', pt: 'Engenhos do Norte, frente-mar do Porto da Cruz' },
+        quote: { en: '“When the cane comes in, the whole village hears the mill.”', pt: '«Quando a cana chega, toda a freguesia ouve o engenho.»' },
+        story: {
+          en: 'Madeira’s first sugar mill dates from 1452, and by the early 1900s the island had 51 mills. The one in Porto da Cruz opened in 1927 and still crushes cane with steam; it is described as the only steam-powered rum mill in Europe. Visitors can walk in and see the machines.',
+          pt: 'O primeiro engenho de açúcar da Madeira é de 1452 e, no início do século XX, a ilha tinha 51 engenhos. O do Porto da Cruz abriu em 1927 e ainda mói a cana a vapor; é descrito como o único engenho de rum a vapor da Europa. Os visitantes podem entrar e ver as máquinas.'
+        },
+        source: { en: 'Elucidário Madeirense — Mills; Diário de Notícias — Madeira rum', pt: 'Elucidário Madeirense — Engenhos; Diário de Notícias — o rum da Madeira' },
+        notice: { en: 'Off the trail, in the village. Estimated position. The quote and the whistle are creative; check the mill’s opening times and the cane season.', pt: 'Fora do percurso, na freguesia. Posição estimada. A citação e o apito são criativos; confirme o horário do engenho e a época da cana.' },
+        filter: {
+          id: 'mill-steam',
+          en: 'Steam since 1927: a wool flat cap for everyone, sugar cane at the edges and a brass steam whistle. Opening the mouth blows the whistle, and steam shoots out of the visitor’s ears.',
+          pt: 'A vapor desde 1927: um boné de lã para todos, cana-de-açúcar nas margens e um apito de latão. Abrir a boca faz soar o apito, e o vapor sai pelas orelhas do visitante.'
+        },
+        unlock: { type: 'gps', radiusM: 120,
+          points: [{ lat: 32.7707, lon: -16.8255, label: { en: 'Engenhos do Norte', pt: 'Engenhos do Norte' }, status: 'estimate' }] },
+        tier: 'hidden', km: null, offTrail: true
+      },
+      {
+        id: 'larano-h4', n: 4,
+        title: { en: 'From Cliff to Glass', pt: 'Da Falésia ao Copo' },
+        place: { en: 'A participating business in Porto da Cruz (partner to be confirmed)', pt: 'Um negócio participante no Porto da Cruz (parceiro por confirmar)' },
+        quote: { en: '“You crossed the cliff. Now raise the glass.”', pt: '«Atravessou a falésia. Agora erga o copo.»' },
+        story: {
+          en: 'The walk ends at a table under Penha d’Águia, the rock that rises almost 600 metres above the sea between Porto da Cruz and Faial. Fresh cane juice, pressed from the same cane the mill uses, makes a toast everyone can share.',
+          pt: 'A caminhada acaba numa mesa debaixo da Penha d’Águia, a rocha que se ergue quase 600 metros acima do mar entre o Porto da Cruz e o Faial. O sumo de cana fresco, espremido da mesma cana que o engenho usa, faz um brinde em que todos podem entrar.'
+        },
+        source: { en: 'Elucidário Madeirense — Porto da Cruz (Penha d’Águia). The toast is a creative device.', pt: 'Elucidário Madeirense — Porto da Cruz (Penha d’Águia). O brinde é um recurso criativo.' },
+        notice: {
+          en: 'Unlocked with a QR code that the participating business gives after an agreed purchase. Cane juice, or any other agreed drink, unlocks the same filter. No partner is confirmed yet, and no discount or free drink is assumed.',
+          pt: 'Desbloqueia-se com um código QR que o negócio participante entrega após uma compra combinada. O sumo de cana, ou outra bebida combinada, desbloqueia o mesmo filtro. Ainda não há nenhum parceiro confirmado e não se pressupõe desconto nem bebida grátis.'
+        },
+        filter: {
+          id: 'cane-toast',
+          en: 'From Cliff to Glass: a crown of sugar-cane leaves for everyone and a glass of cane juice to drag. Bringing the glass to the mouth makes the toast: the glass tips, sparks fly and “Saúde!” appears.',
+          pt: 'Da Falésia ao Copo: uma coroa de folhas de cana para todos e um copo de sumo de cana para arrastar. Levar o copo à boca faz o brinde: o copo inclina-se, saltam faíscas e aparece «Saúde!».'
+        },
+        unlock: { type: 'qr', demoCode: 'MTT-LARANO-TOAST-DEMO',
+          where: { lat: 32.7712, lon: -16.8262, label: { en: 'Porto da Cruz seafront (the partner is still to be confirmed)', pt: 'Frente-mar do Porto da Cruz (o parceiro ainda está por confirmar)' }, status: 'estimate' } },
+        tier: 'hidden', km: null, offTrail: true
+      }
+    ]
+  },
+
+  /* ------------------------------------------------------------------
+     Porto Santo · The Other Island (story entry on PS PR 2, the Pico do Castelo trail)
+     Content from the mentor's "Porto Santo" trail briefing (Elucidário Madeirense, Visit Madeira,
+     Porto Santo Biosphere Reserve, Câmara do Porto Santo). Coordinates: only Pico do Castelo is
+     confirmed (Wikipedia). Chapter 3 is on PS PR 1 and chapter 4 is a QR chapter, both off this
+     trail. The filter interactions are creative.
+     ------------------------------------------------------------------ */
+  'ps-pr-2': {
+    slug: 'other-island',
+    status: 'playable',
+    title: { en: 'The Other Island', pt: 'A Outra Ilha' },
+    character: { en: 'The lookout of Pico do Castelo', pt: 'O vigia do Pico do Castelo' },
+    area: { en: 'Porto Santo, the north-east peaks', pt: 'Porto Santo, os picos do nordeste' },
+    summary: {
+      en: 'A refuge from pirates, a forest planted by hand, a wall of basalt prisms and the island’s own bread: four stickers across Porto Santo’s quiet peaks.',
+      pt: 'Um refúgio contra piratas, uma floresta plantada à mão, uma parede de prismas de basalto e o pão da ilha: quatro cromos pelos picos calmos do Porto Santo.'
+    },
+    intro: {
+      en: 'Porto Santo was the first of the Portuguese discoveries, in 1418, and for centuries its people ran to Pico do Castelo when sails appeared. Today the peak is green because one man spent twenty years planting it. The story starts at the fort and ends at the table.',
+      pt: 'O Porto Santo foi a primeira das descobertas portuguesas, em 1418, e durante séculos a população fugia para o Pico do Castelo quando apareciam velas. Hoje o pico é verde porque um homem passou vinte anos a plantá-lo. A história começa no forte e acaba à mesa.'
+    },
+    connection: {
+      en: 'Visit Madeira describes the remains of a small 16th-century fort on the summit, built to shelter the population from pirate raids, with some cannons still there, and the bust of António Schiappa de Azevedo, who led the reforestation. The Elucidário Madeirense calls the fort “more of a refuge than a stronghold” and records the sack of the island in 1617.',
+      pt: 'O Visit Madeira descreve os vestígios de uma pequena fortaleza do século XVI no cume, erguida para abrigar a população dos ataques de piratas, onde restam alguns canhões, e o busto de António Schiappa de Azevedo, que conduziu a arborização. O Elucidário Madeirense chama ao forte «mais um refúgio do que uma fortaleza» e regista o saque da ilha em 1617.'
+    },
+    whyAlternative: {
+      en: 'Porto Santo’s three official trails are far quieter than Madeira’s icons, above all outside summer, and the island has a ferry and a table waiting.',
+      pt: 'Os três percursos oficiais do Porto Santo são muito mais calmos do que os ícones da Madeira, sobretudo fora do verão, e a ilha tem um ferry e uma mesa à espera.'
+    },
+    durationText: { en: 'PS PR 2 is 3.2 km or 4.6 km depending on the side of Pico do Facho you choose; the four chapters fit in one day on the island', pt: 'O PS PR 2 tem 3,2 km ou 4,6 km consoante o lado do Pico do Facho que escolher; os quatro capítulos cabem num dia na ilha' },
+    routeNote: { en: 'Chapter 3 is on PS PR 1 (Pico Branco), a short drive away. Check the status and access fees of each trail with IFCN before going.', pt: 'O capítulo 3 fica no PS PR 1 (Pico Branco), a uma curta distância de carro. Confirme o estado e as taxas de acesso de cada percurso junto do IFCN antes de ir.' },
+    pointsNote: {
+      en: 'Only the Pico do Castelo point is confirmed. The forest and Rocha Quebrada points are estimates. The last chapter has no GPS point: it opens with the QR code of a participating bakery or restaurant.',
+      pt: 'Só o ponto do Pico do Castelo está confirmado. Os pontos da floresta e da Rocha Quebrada são estimativas. O último capítulo não tem ponto GPS: abre com o código QR de uma padaria ou restaurante participante.'
+    },
+    evidence: {
+      en: 'The fort, its cannons, the 1617 raid, the reforestation by Schiappa de Azevedo, the Rocha Quebrada and the Porto Santo bolo do caco are documented in the sources. Firing the cannon, the pirate-ship counter, planting pines with your mouth and the singing basalt organ are creative proposals.',
+      pt: 'O forte, os canhões, o saque de 1617, a arborização de Schiappa de Azevedo, a Rocha Quebrada e o bolo do caco do Porto Santo estão documentados nas fontes. Disparar o canhão, a contagem de navios piratas, plantar pinheiros com a boca e o órgão de basalto que canta são propostas criativas.'
+    },
+    facts: [
+      { value: { en: '437 m', pt: '437 m' }, label: { en: 'Pico do Castelo', pt: 'Pico do Castelo' } },
+      { value: { en: '4', pt: '4' }, label: { en: 'story chapters', pt: 'capítulos da história' } },
+      { value: { en: '1418', pt: '1418' }, label: { en: 'the first discovery', pt: 'a primeira descoberta' } }
+    ],
+    safety: [
+      { en: 'Little shade on the peaks and strong wind on the ridges: carry water, a hat and sun protection.', pt: 'Pouca sombra nos picos e vento forte nas cristas: leve água, chapéu e proteção solar.' },
+      { en: 'Stay on the path inside the geosite and on the steep, stony sections near Pico Branco.', pt: 'Mantenha-se no caminho dentro do geossítio e nos troços íngremes e pedregosos junto ao Pico Branco.' },
+      { en: 'Stop in a safe place before opening the camera. Do not climb on the real cannons.', pt: 'Pare num sítio seguro antes de abrir a câmara. Não suba para os canhões verdadeiros.' }
+    ],
+    sources: [
+      { label: { en: 'Visit Madeira — Pico do Castelo viewpoint', pt: 'Visit Madeira — Miradouro do Pico do Castelo' }, url: 'https://visitmadeira.com/pt/onde-ir/porto-santo/a-descoberta-da-ilha/miradouro-do-pico-do-castelo/' },
+      { label: { en: 'Visit Madeira — PS PR 2 Vereda do Pico do Castelo', pt: 'Visit Madeira — PS PR 2 Vereda do Pico do Castelo' }, url: 'https://visitmadeira.com/pt/o-que-fazer/exploradores-da-natureza/atividades/caminhadas/ps-pr-2-vereda-do-pico-do-castelo/' },
+      { label: { en: 'Elucidário Madeirense — Fortress of the Pico', pt: 'Elucidário Madeirense — Fortaleza do Pico' }, url: 'https://elucidariomadeirense.pt/en/articles/2782' },
+      { label: { en: 'Elucidário Madeirense — Porto Santo', pt: 'Elucidário Madeirense — Porto Santo' }, url: 'https://elucidariomadeirense.pt/en/articles/2870' },
+      { label: { en: 'Visit Madeira — PS PR 1 Vereda do Pico Branco e Terra Chã', pt: 'Visit Madeira — PS PR 1 Vereda do Pico Branco e Terra Chã' }, url: 'https://visitmadeira.com/pt/o-que-fazer/exploradores-da-natureza/atividades/caminhadas/ps-pr-1-vereda-do-pico-branco-e-terra-cha/' },
+      { label: { en: 'Porto Santo Biosphere Reserve — Gastronomy', pt: 'Reserva da Biosfera do Porto Santo — Gastronomia' }, url: 'https://portosantobiosfera.madeira.gov.pt/en/cultural-heritage/intangible-heritage/gastronomy.html' },
+      { label: { en: 'Câmara do Porto Santo — natural and cultural guide (windmills)', pt: 'Câmara do Porto Santo — guia natural e cultural (moinhos)' }, url: 'https://cm-portosanto.pt/wp-content/uploads/LOW_Guia_NaturalCultural_PT.pdf' }
+    ],
+    chapters: [
+      {
+        id: 'ps-h1', n: 1,
+        title: { en: 'The Castle That Was a Refuge', pt: 'O Castelo Que Era Refúgio' },
+        place: { en: 'Pico do Castelo, by the cannons', pt: 'Pico do Castelo, junto aos canhões' },
+        quote: { en: '“Sails on the horizon! Everyone up to the peak!”', pt: '«Velas no horizonte! Todos para o pico!»' },
+        story: {
+          en: 'At 437 metres, this peak was where the islanders hid when pirates landed. A small fort was built here in the 16th century and a few of its cannons remain. The Elucidário calls it more of a refuge than a stronghold; raiders still sacked the island in 1617.',
+          pt: 'A 437 metros, era neste pico que os porto-santenses se escondiam quando os piratas desembarcavam. No século XVI ergueu-se aqui uma pequena fortaleza, de que restam alguns canhões. O Elucidário diz que era mais um refúgio do que uma fortaleza; os corsários saquearam a ilha na mesma em 1617.'
+        },
+        source: { en: 'Visit Madeira — Pico do Castelo viewpoint; Elucidário Madeirense — Fortress of the Pico', pt: 'Visit Madeira — Miradouro do Pico do Castelo; Elucidário Madeirense — Fortaleza do Pico' },
+        notice: { en: 'The quote, the shot and the count of ships are playful inventions.', pt: 'A citação, o tiro e a contagem de navios são invenções lúdicas.' },
+        filter: {
+          id: 'ps-cannon',
+          en: 'The refuge’s cannon: a rusted iron cannon on its stone plinth sits in the foreground. Anyone opening their mouth fires it: flash, recoil, smoke, a flying ball, “BUM!” and one more pirate ship turned away.',
+          pt: 'O canhão do refúgio: um canhão de ferro enferrujado, no seu plinto de pedra, fica em primeiro plano. Quem abrir a boca dispara-o: clarão, recuo, fumo, uma bala a voar, «BUM!» e mais um navio pirata afastado.'
+        },
+        unlock: { type: 'gps', radiusM: 150,
+          points: [{ lat: 33.080750, lon: -16.333972, label: { en: 'Pico do Castelo', pt: 'Pico do Castelo' }, status: 'confirmed' }] },
+        tier: 'hidden', km: 3.2, offTrail: false
+      },
+      {
+        id: 'ps-h2', n: 2,
+        title: { en: 'A Forest Planted by Hand', pt: 'Uma Floresta Plantada à Mão' },
+        place: { en: 'The forest track of PS PR 2, from Moledo', pt: 'O caminho florestal do PS PR 2, a partir do Moledo' },
+        quote: { en: '“Twenty years, one tree at a time.”', pt: '«Vinte anos, uma árvore de cada vez.»' },
+        story: {
+          en: 'This peak was once almost bare. Forestry officer António Schiappa de Azevedo spent about twenty years planting the woods around it, and his bust stands at the top. The trail passes Aleppo pines and native dragon trees.',
+          pt: 'Este pico já foi quase despido. O regente florestal António Schiappa de Azevedo passou cerca de vinte anos a plantar a mata à sua volta, e o seu busto está no cimo. O percurso passa por pinheiros-de-alepo e dragoeiros indígenas.'
+        },
+        source: { en: 'Elucidário Madeirense — Porto Santo; Visit Madeira — PS PR 2', pt: 'Elucidário Madeirense — Porto Santo; Visit Madeira — PS PR 2' },
+        notice: { en: 'Provisional location at the Moledo trailhead: a stopping point on the forest track still has to be chosen. The quote is creative.', pt: 'Localização provisória no início do percurso, no Moledo: falta escolher um ponto de paragem no caminho florestal. A citação é criativa.' },
+        filter: {
+          id: 'ps-forest',
+          en: 'A forest planted by hand: every time someone opens their mouth a pine grows behind the visitors, up to sixteen, and the light turns greener. A counter shows the pines planted.',
+          pt: 'Uma floresta plantada à mão: sempre que alguém abre a boca cresce um pinheiro atrás dos visitantes, até dezasseis, e a luz fica mais verde. Um contador mostra os pinheiros plantados.'
+        },
+        unlock: { type: 'gps', radiusM: 150, provisional: true,
+          points: [{ lat: 33.090422, lon: -16.323188, label: { en: 'Moledo, start of PS PR 2', pt: 'Moledo, início do PS PR 2' }, status: 'estimate' }] },
+        tier: 'hidden', km: 0, offTrail: false
+      },
+      {
+        id: 'ps-h3', n: 3,
+        title: { en: 'Basalt Prisms', pt: 'Prismas de Basalto' },
+        place: { en: 'Rocha Quebrada, on PS PR 1 to Pico Branco', pt: 'Rocha Quebrada, no PS PR 1 para o Pico Branco' },
+        quote: { en: '“The island was built in columns. Sing, and listen for the echo.”', pt: '«A ilha foi feita em colunas. Cante e escute o eco.»' },
+        story: {
+          en: 'The trail to Pico Branco is cut through the Rocha Quebrada, an enormous prismatic rock where cooling lava cracked into columns. Porto Santo has ten classified geosites; the best-known columns are at Pico de Ana Ferreira.',
+          pt: 'A vereda para o Pico Branco foi aberta através da Rocha Quebrada, uma enorme rocha prismática onde a lava, ao arrefecer, estalou em colunas. O Porto Santo tem dez geossítios classificados; as colunas mais conhecidas estão no Pico de Ana Ferreira.'
+        },
+        source: { en: 'Visit Madeira — PS PR 1 official route description', pt: 'Visit Madeira — descrição oficial do percurso PS PR 1' },
+        notice: { en: 'On another trail (PS PR 1), which has an access fee. Estimated position. The singing organ is a creative effect: the real columns do not move.', pt: 'Noutro percurso (PS PR 1), que tem taxa de acesso. Posição estimada. O órgão que canta é um efeito criativo: as colunas verdadeiras não se mexem.' },
+        filter: {
+          id: 'ps-prisms',
+          en: 'Basalt organ: hexagonal columns rise behind and around the visitors like organ pipes. Opening the mouth to sing makes them grow and tremble, with sound rings spreading from the singer.',
+          pt: 'Órgão de basalto: colunas hexagonais erguem-se atrás e à volta dos visitantes como tubos de órgão. Abrir a boca para cantar fá-las crescer e tremer, com anéis de som a sair de quem canta.'
+        },
+        unlock: { type: 'gps', radiusM: 150, provisional: true,
+          points: [{ lat: 33.0900, lon: -16.3060, label: { en: 'Rocha Quebrada (PS PR 1)', pt: 'Rocha Quebrada (PS PR 1)' }, status: 'estimate' }] },
+        tier: 'hidden', km: null, offTrail: true
+      },
+      {
+        id: 'ps-h4', n: 4,
+        title: { en: 'The Original Bolo do Caco', pt: 'O Bolo do Caco Original' },
+        place: { en: 'A participating bakery or restaurant on Porto Santo (partner to be confirmed)', pt: 'Uma padaria ou restaurante participante no Porto Santo (parceiro por confirmar)' },
+        quote: { en: '“Thicker, bigger and no sweet potato: this is how the island bakes it.”', pt: '«Mais grosso, maior e sem batata-doce: é assim que a ilha o faz.»' },
+        story: {
+          en: 'Bolo do caco is bread baked on a hot basalt stone, the caco. Porto Santo’s version is thicker and bigger, and has no sweet potato. Windmills once ground the island’s grain; some historians date the first one to 1794.',
+          pt: 'O bolo do caco é pão cozido sobre uma pedra de basalto quente, o caco. A versão do Porto Santo é mais grossa e maior, e não leva batata-doce. Os moinhos de vento moíam o cereal da ilha; alguns historiadores datam o primeiro de 1794.'
+        },
+        source: { en: 'Porto Santo Biosphere Reserve — Gastronomy; Câmara do Porto Santo — natural and cultural guide', pt: 'Reserva da Biosfera do Porto Santo — Gastronomia; Câmara do Porto Santo — guia natural e cultural' },
+        notice: {
+          en: 'Unlocked with a QR code that the participating business gives after an agreed purchase. No partner is confirmed yet, and no discount or free bread is assumed.',
+          pt: 'Desbloqueia-se com um código QR que o negócio participante entrega após uma compra combinada. Ainda não há nenhum parceiro confirmado e não se pressupõe desconto nem pão grátis.'
+        },
+        filter: {
+          id: 'ps-caco',
+          en: 'The original bolo do caco: a warm bolo do caco with garlic butter to drag, and a Porto Santo windmill turning in the corner. Bring the bread to the mouth and open wide to take a bite; five bites and it is gone, with crumbs flying.',
+          pt: 'O bolo do caco original: um bolo do caco quente com manteiga de alho para arrastar, e um moinho do Porto Santo a rodar no canto. Leve o pão à boca e abra-a bem para dar uma dentada; cinco dentadas e acabou, com migalhas a voar.'
+        },
+        unlock: { type: 'qr', demoCode: 'MTT-PS-CACO-DEMO',
+          where: { lat: 33.0870, lon: -16.3380, label: { en: 'Camacha, Porto Santo (the partner is still to be confirmed)', pt: 'Camacha, Porto Santo (o parceiro ainda está por confirmar)' }, status: 'estimate' } },
+        tier: 'hidden', km: null, offTrail: true
+      }
+    ]
   }
 };
