@@ -95,6 +95,19 @@ window.COMMUNITY = {
     ],
   },
 
+  // PHOTO FILTERS for Social Corner posts (applied on a canvas before posting; separate from the camera filters
+  // in camera/filters.js). One per trail pack plus two neutral ones. layers: [blend mode, colour, opacity];
+  // stamp: adds a band with the trail title, the stop and the hashtag.
+  filters: [
+    { id: 'none', title: { en: 'Original', pt: 'Original' }, layers: [] },
+    { id: 'larano', pack: 'larano', stamp: true, title: { en: 'Cliff', pt: 'Falésia' }, layers: [['soft-light', '#1d6fd1', 0.55], ['screen', '#0b2a4a', 0.25]], vignette: 0.45 },
+    { id: 'laurel', pack: 'laurel', stamp: true, title: { en: 'Laurel', pt: 'Louro' }, layers: [['soft-light', '#2f7a4f', 0.6], ['multiply', '#e9f2d8', 0.5]], vignette: 0.5 },
+    { id: 'ps', pack: 'ps', stamp: true, title: { en: 'Golden sand', pt: 'Areia dourada' }, layers: [['soft-light', '#f3c46b', 0.6], ['screen', '#5a3a10', 0.22]], vignette: 0.3 },
+    { id: 'janela', pack: 'janela', stamp: true, title: { en: 'Mist', pt: 'Névoa' }, layers: [['saturation', '#808080', 0.45], ['screen', '#8fb3c2', 0.28]], vignette: 0.55 },
+    { id: 'lava', stamp: false, title: { en: 'Lava', pt: 'Lava' }, layers: [['soft-light', '#ff5a1f', 0.55], ['multiply', '#ffd9b0', 0.5]], vignette: 0.55 },
+    { id: 'album', stamp: false, title: { en: 'Old album', pt: 'Álbum antigo' }, layers: [['saturation', '#808080', 0.8], ['multiply', '#e7d3a8', 0.75]], vignette: 0.6 },
+  ],
+
   // EXAMPLE partners, two per trail (not confirmed). Code at the counter: MTT1:P:<id>
   partners: [
     { id: 'pdc-rum', pack: 'larano', area: 'Porto da Cruz', name: { en: 'Rum mill shop (example)', pt: 'Loja do engenho de rum (exemplo)' } },
@@ -186,6 +199,7 @@ window.COMMUNITY_I18N = {
     'so.links': 'Or send the link', 'so.igTip': 'Instagram and TikTok: share or download the image, then paste the caption.',
     'so.points': 'Sharing your own post earns +{n} (up to 3 a day).', 'so.wall': 'Planned: a moderated wall of public posts tagged {h} (needs the Instagram and TikTok APIs and the owners’ consent).',
     'so.sticker': 'Sticker art and filters by Alexis',
+    'fx.title': 'Filter', 'fx.trail': 'this trail', 'fx.note': 'The filter is saved into the photo and goes on the share card.',
     'cmt.btn': 'Comments', 'cmt.place': 'Write a comment or answer…', 'cmt.send': 'Send', 'cmt.none': 'No comments yet. Ask something or add a tip.',
     'cmt.sent': 'Comment added. +{n} point', 'cmt.sentNone': 'Comment added.', 'cmt.report': 'Report',  'cmt.reported': 'Thank you. In the real app this goes to the moderators.',
     'tip.tag': 'Recommendation', 'tip.at': 'Recommends', 'sc.form.tipOpt': 'A recommendation of a place', 'sc.form.place': 'Place on this trail', 'sc.form.tipHint': 'What should people order, see or ask for? {n} / {min} characters',
@@ -247,6 +261,7 @@ window.COMMUNITY_I18N = {
     'so.links': 'Ou envia a ligação', 'so.igTip': 'Instagram e TikTok: partilha ou descarrega a imagem e depois cola a legenda.',
     'so.points': 'Partilhar uma publicação tua dá +{n} (até 3 por dia).', 'so.wall': 'Previsto: um mural moderado de publicações públicas com {h} (precisa das APIs do Instagram e do TikTok e do consentimento dos autores).',
     'so.sticker': 'Arte dos stickers e filtros pelo Alexis',
+    'fx.title': 'Filtro', 'fx.trail': 'deste percurso', 'fx.note': 'O filtro fica gravado na foto e vai para o cartão de partilha.',
     'cmt.btn': 'Comentários', 'cmt.place': 'Escreve um comentário ou resposta…', 'cmt.send': 'Enviar', 'cmt.none': 'Ainda sem comentários. Pergunta algo ou deixa uma dica.',
     'cmt.sent': 'Comentário publicado. +{n} ponto', 'cmt.sentNone': 'Comentário publicado.', 'cmt.report': 'Denunciar', 'cmt.reported': 'Obrigado. Na app real isto segue para os moderadores.',
     'tip.tag': 'Recomendação', 'tip.at': 'Recomenda', 'sc.form.tipOpt': 'Uma recomendação de um sítio', 'sc.form.place': 'Sítio neste percurso', 'sc.form.tipHint': 'O que se deve pedir, ver ou perguntar? {n} / {min} caracteres',
