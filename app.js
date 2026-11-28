@@ -895,7 +895,7 @@ function renderAlbum() {
       : `<div class="empty-state"><h2 style="font-size:26px;margin-bottom:8px">${t('album.empty')}</h2>
         <p>${t('album.start', { links: recs.map(x => `<a href="#/trail/${x.id}">${esc(x.ref)} ${esc(x.name)}</a>`).join(' · ') })}</p>
         <p class="muted">${t('album.try')}</p></div>`}
-    ${ids.length ? `<p style="margin:10px 0 40px"><button class="btn btn-ghost btn-sm" type="button" data-action="reset">${t('album.reset')}</button></p>` : '<div style="height:40px"></div>'}
+    ${ids.length || pts ? `<p style="margin:10px 0 40px"><button class="btn btn-ghost btn-sm" type="button" data-action="reset">${t('album.reset')}</button></p>` : '<div style="height:40px"></div>'}
   </div>`;
 }
 
