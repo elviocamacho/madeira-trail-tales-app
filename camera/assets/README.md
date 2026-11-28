@@ -28,3 +28,16 @@ models or textures.
 - `vine-crown.png`: crown of grape-vine leaves with bunches of grapes for the Toast of Bacchus filter (PR 15, chapter 2); the centre of the ring sits at 62 % of the image height.
 - `wine-glass.png`: glass of red wine (glass and wine rendered in two passes and composited); the bottom of the bowl sits at 51 % of the image height.
 - `gold-cloth.jpg`: gold satin texture used as a pattern for the Bacchus drape.
+
+## Larano and Porto Santo filters (no new files here)
+
+The eight filters for "From Cliff to Glass" and "The Other Island" are drawn in code in
+`camera/filters.js`. They add no files to this folder and no external dependency.
+
+- `risco-wind` uses the trail photo `img/trails/larano.jpg` as its backdrop, loaded only when the
+  filter opens: "Vereda da Boca do Risco, Madeira, looking west" by Gerda Arendt, CC BY-SA 4.0,
+  Wikimedia Commons (already credited in `data/photos.js`). If it fails to load, a drawn sky and sea are used.
+- Everything else (caps, goatskin, whistle, sugar cane, glass, cannon, pines, basalt columns,
+  windmill, bolo do caco) is original procedural art. It is shaded and graded to the camera light
+  (average frame colour, soft contact shadows, film grain, feathered person mask, light wrap), but
+  it is not Blender-rendered: a Blender or three.js pass can replace any prop later through `drawAsset`.
