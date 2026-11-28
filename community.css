@@ -115,6 +115,8 @@
 .tb-block .btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
 
 /* Places tab */
-.place { display: grid; grid-template-columns: minmax(160px, 220px) 1fr; gap: 24px; align-items: start; margin-bottom: 28px; }
+.place { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 28px; }
+.place-sticker { width: 220px; }
+.place-sticker .cromo { width: 100%; }
 .place-card .eyebrow { display: block; }
-@media (max-width: 600px) { .place { grid-template-columns: 1fr; } .place-sticker { max-width: 220px; margin: 0 auto; width: 100%; } }
+@media (max-width: 600px) { .place { grid-template-columns: minmax(0, 1fr); } .place-sticker { margin: 0 auto; } }
