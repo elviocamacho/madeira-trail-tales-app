@@ -113,3 +113,12 @@
 .tb-msgs li.is-me { justify-self: end; background: var(--ink); color: var(--cream); border-radius: 14px 14px 4px 14px; }
 .sc-kinds { margin-bottom: 8px; }
 .tb-block .btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
+
+/* Photo filters in the composer */
+.fx-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.fx-row > b { font-size: 13px; margin-right: 4px; }
+.fx-row button { border: 1.5px solid var(--ink); background: transparent; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.fx-row button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.fx-row button small { font-weight: 500; opacity: .8; }
+.fx-row > small { flex-basis: 100%; }
+.cm-photo > img { width: 150px; }

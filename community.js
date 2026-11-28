@@ -199,6 +199,34 @@ function openComposer() {
   $('#dlg-community').showModal();
 }
 const countHint = () => draft.kind === 'post' ? t('sc.form.hint', { n: draft.text.trim().length, min: CMD.storyMin }) : draft.kind === 'tip' ? t('sc.form.tipHint', { n: draft.text.trim().length, min: CMD.tipMin }) : '';
+/* ---------- Photo filters (data: CMD.filters) ---------- */
+async function applyFx(src, id) {
+  const fx = CMD.filters.find(f => f.id === id), im = await loadImg(src);
+  if (!fx || !im || !fx.layers.length && !fx.stamp) return src;
+  const c = document.createElement('canvas'), W = c.width = im.width, H = c.height = im.height, x = c.getContext('2d');
+  x.drawImage(im, 0, 0);
+  for (const [mode, col, a] of fx.layers) { x.globalCompositeOperation = mode; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, W, H); }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  if (fx.vignette) { const g = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${fx.vignette})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  if (fx.stamp) {
+    const s = STOPS.get(draft.stop), pk = packById(fx.pack), u = Math.max(W, H) / 720, bh = 64 * u;
+    try { await Promise.all(['20px "Young Serif"', '800 12px Raleway'].map(f => document.fonts.load(f))); } catch { /* system fonts */ }
+    const g = x.createLinearGradient(0, H - bh * 2, 0, H); g.addColorStop(0, 'rgba(13,60,53,0)'); g.addColorStop(1, 'rgba(13,60,53,.88)'); x.fillStyle = g; x.fillRect(0, H - bh * 2, W, bh * 2);
+    x.fillStyle = '#e7e0d2'; x.textBaseline = 'alphabetic';
+    x.font = `800 ${12 * u}px Raleway`; x.fillText(L(pk.title).toUpperCase(), 20 * u, H - 40 * u);
+    x.font = `${22 * u}px "Young Serif"`; x.fillText(s ? stopName(s.s) : '', 20 * u, H - 16 * u, W - 40 * u);
+    x.textAlign = 'right'; x.font = `800 ${12 * u}px Raleway`; x.fillText('#' + pk.tag, W - 20 * u, H - 40 * u);
+  }
+  return c.toDataURL('image/jpeg', 0.82);
+}
+function fxRow() {
+  if (!draft.photo) return '';
+  const pk = packOfTrail(STOPS.get(draft.stop)?.trail.id);
+  const list = CMD.filters.filter(f => !f.pack || f.pack === pk?.id).sort((a, b) => (b.id === 'none') - (a.id === 'none') || !!b.pack - !!a.pack);
+  return `<div class="fx-row" role="group" aria-label="${esc(t('fx.title'))}"><b>${t('fx.title')}</b>${list.map(f => `<button type="button" data-cm="fx" data-id="${f.id}" aria-pressed="${draft.fx === f.id}">${esc(L(f.title))}${f.pack ? ` <small>· ${t('fx.trail')}</small>` : ''}</button>`).join('')}
+    <small class="muted">${t('fx.note')}</small></div>`;
+}
 function draftEarns() {
   if (draft.kind === 'care') return draft.photo ? canEarn('care') : 0;
   if (draft.kind === 'tip') return draft.text.trim().length >= CMD.tipMin ? canEarn('tip', draft.place) : 0;
@@ -207,6 +235,8 @@ function draftEarns() {
   return n;
 }
 function drawComposer() {
+  // A new photo (sticker, file or another stop) resets the filter; draft.raw keeps the unfiltered photo
+  if (draft.photo !== draft.out) { draft.raw = draft.out = draft.photo; draft.fx = 'none'; }
   const list = ownedStops(), s = STOPS.get(draft.stop);
   $('#dlg-community-body').innerHTML = `<h2 id="dlg-community-title">${t('sc.form.title')}</h2>
     <form class="cm-form" onsubmit="return false">
@@ -219,6 +249,7 @@ function drawComposer() {
       <div class="cm-photo">${draft.photo ? `<img src="${draft.photo}" alt="">` : `<span>${t('sc.form.photo')}</span>`}
         <div>${album.stops[draft.stop]?.photo ? `<button class="btn btn-ghost btn-sm" type="button" data-cm="use-sticker">${t('sc.form.usePhoto')}</button>` : ''}
         <label class="btn btn-ghost btn-sm">${t('sc.form.pick')}<input type="file" accept="image/*" name="file" hidden></label></div></div>
+      ${fxRow()}
       <label>${t('sc.form.text')}<textarea name="text" rows="5" placeholder="${esc(draft.kind === 'care' ? t('sc.form.careHint') : '')}">${esc(draft.text)}</textarea></label>
       <small class="muted" id="cm-count">${countHint()}</small>
       <p class="cm-earn">${t('sc.form.earn')}: <b id="cm-earn">+${draftEarns()}</b></p>
@@ -243,6 +274,7 @@ function publish() {
   if (draft.kind === 'tip' && !draft.text.trim()) { toast(t('sc.form.needTip')); return; }
   const post = { id: 'p' + Date.now().toString(36), t: Date.now(), kind: draft.kind, stop: draft.stop, photo: draft.photo, text: draft.text.trim() };
   if (draft.kind === 'tip') post.place = draft.place;
+  if (post.photo && CMD.filters.find(f => f.id === draft.fx)?.stamp) post.stamp = true;
   let n = 0;
   const ledgerLength = CM.ledger.length;
   if (draft.kind === 'care') n += earn('care', post.id);
@@ -290,7 +322,9 @@ async function makeCard(p, i) {
   try { await Promise.all(['64px "Young Serif"', '800 30px Raleway', '500 34px Raleway'].map(f => document.fonts.load(f))); } catch { /* system fonts */ }
   x.fillStyle = CREAM; x.fillRect(0, 0, W, H);
   const ph = await loadImg(i.photo), PH = 800;
-  if (ph) { const k = Math.max(W / ph.width, PH / ph.height), w = ph.width * k, h = ph.height * k; x.drawImage(ph, (W - w) / 2, (PH - h) / 2, w, h); }
+  // A stamped filter already wrote the trail and stop on the photo's bottom edge: the card has its own text, so crop that band out
+  if (ph) { const vis = p.stamp ? 0.84 : 1, k = Math.max(W / ph.width, PH / (ph.height * vis)), w = ph.width * k, h = ph.height * k;
+    x.save(); x.beginPath(); x.rect(0, 0, W, PH); x.clip(); x.drawImage(ph, (W - w) / 2, p.stamp ? 0 : (PH - h) / 2, w, h); x.restore(); }
   else { x.fillStyle = G; x.fillRect(0, 0, W, PH); }
   // sticker badge over the photo
   const art = await loadImg(p.stop && (window.STICKER_ART || {})[p.stop]);
@@ -532,6 +566,7 @@ document.addEventListener('click', async e => {
   if (cm === 'new') openComposer();
   else if (cm === 'publish') publish();
   else if (cm === 'use-sticker') { draft.photo = album.stops[draft.stop]?.photo || null; drawComposer(); }
+  else if (cm === 'fx') { draft.fx = id; draft.photo = draft.out = await applyFx(draft.raw, id); const keep = draft.fx; drawComposer(); draft.fx = keep; document.querySelectorAll('[data-cm=fx]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === keep))); }
   else if (cm === 'like') { CM.likes[id] = !CM.likes[id]; cmSave(); el.classList.toggle('is-on'); el.setAttribute('aria-pressed', String(!!CM.likes[id])); }
   else if (cm === 'share') openShare(id);
   else if (cm === 'share-img') shareImage();
