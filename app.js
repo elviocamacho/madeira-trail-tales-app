@@ -382,7 +382,7 @@ function restNotice() {
 
 /* ---------- Views ---------- */
 const views = ['map', 'trails', 'trail', 'places', 'album', 'how', 'social', 'points'];
-let filter = 'recommended', query = '', placeFilter = 'recommended';
+let filter = 'recommended', query = '', placeFilter = 'all';
 const hashParts = () => location.hash.replace(/^#\/?/, '').split('/');
 
 function route() {
@@ -612,8 +612,219 @@ function renderTrail(id) {
 const PLACE_ALBUMS = [
   { id: 'sao-vicente', name: 'S\u00e3o Vicente', island: 'Madeira', stops: ['pr-22-h4', 'pr-22-h5'], description: { en: 'Discover the village, its volcanic caves and Madeira\'s flavours.', pt: 'Descubra a vila, as suas grutas vulc\u00e2nicas e os sabores da Madeira.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/St%20Vicente.jpg', author: 'Jongleur100', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:St_Vicente.jpg' } },
   { id: 'vila-baleira', name: 'Vila Baleira', island: 'Porto Santo', stops: ['ps-q1'], description: { en: 'Discover the story of a navigator in the heart of Porto Santo.', pt: 'Descubra a hist\u00f3ria de um navegador no cora\u00e7\u00e3o do Porto Santo.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Porto%20Santo%20-%20vista%20geral.JPG', author: 'Bem bom', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Porto_Santo_-_vista_geral.JPG' } },
-  { id: 'camacha', name: 'Camacha', island: 'Porto Santo', stops: ['ps-q5'], description: { en: 'Discover the windmills and local flavours of Camacha.', pt: 'Descubra os moinhos e os sabores locais da Camacha.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Base%20de%20moinho%20de%20vento%2C%20Camacha%2C%20Porto%20Santo%20-%202021-10-11%20-%20DSC03143.jpg', author: 'Paulo SP', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Base_de_moinho_de_vento,_Camacha,_Porto_Santo_-_2021-10-11_-_DSC03143.jpg' } }
+  { id: 'camacha', name: 'Camacha', island: 'Porto Santo', stops: ['ps-q5'], description: { en: 'Discover the windmills and local flavours of Camacha.', pt: 'Descubra os moinhos e os sabores locais da Camacha.' }, photo: { file: 'img/vilas/14_camacha-porto-santo.jpg', author: 'Paulo SP', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Base_de_moinho_de_vento,_Camacha,_Porto_Santo_-_2021-10-11_-_DSC03143.jpg' } }
 ];
+// Village photographs and attribution shared by Elvio.
+PLACE_ALBUMS.push(...[
+  {
+    "id": "ribeira-da-janela",
+    "name": "Ribeira da Janela",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Ribeira da Janela in Madeira.",
+      "pt": "Descubra Ribeira da Janela na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/01_ribeira-da-janela.jpg",
+      "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AIlh%C3%A9us_da_Ribeira_da_Janela_-_Ilha_da_Madeira_-_Portugal_(1388628372).jpg"
+    }
+  },
+  {
+    "id": "seixal",
+    "name": "Seixal",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Seixal in Madeira.",
+      "pt": "Descubra Seixal na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/02_seixal.jpg",
+      "author": "GualdimG",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3ABa%C3%ADa_do_Seixal_Seixal_01.jpg"
+    }
+  },
+  {
+    "id": "achadas-da-cruz",
+    "name": "Achadas da Cruz",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Achadas da Cruz in Madeira.",
+      "pt": "Descubra Achadas da Cruz na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/03_achadas-da-cruz.jpg",
+      "author": "zarco (coeli)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALanovka_u_Achadas_da_Cruz.JPG"
+    }
+  },
+  {
+    "id": "ponta-do-pargo",
+    "name": "Ponta do Pargo",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Ponta do Pargo in Madeira.",
+      "pt": "Descubra Ponta do Pargo na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/04_ponta-do-pargo.jpg",
+      "author": "Zarco",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMaj%C3%A1k_Ponta_do_Pargo.JPG"
+    }
+  },
+  {
+    "id": "paul-do-mar",
+    "name": "Paul do Mar",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Paul do Mar in Madeira.",
+      "pt": "Descubra Paul do Mar na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/05_paul-do-mar.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3APa%C3%BAl_do_Mar_from_Miradouro_do_Massapez%2C_Faj%C3%A3_da_Ovelha%2C_Madeira%2C_2023_May.jpg"
+    }
+  },
+  {
+    "id": "jardim-do-mar",
+    "name": "Jardim do Mar",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Jardim do Mar in Madeira.",
+      "pt": "Descubra Jardim do Mar na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/06_jardim-do-mar.jpg",
+      "author": "Dreizung",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AJardim_do_Mar_Madeira.JPG"
+    }
+  },
+  {
+    "id": "faja-dos-padres",
+    "name": "Fajã dos Padres",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Fajã dos Padres in Madeira.",
+      "pt": "Descubra Fajã dos Padres na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/07_faja-dos-padres.jpg",
+      "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AElevador_da_Faj%C3%A3_dos_Padres_-_Ilha_da_Madeira_-_Portugal_(51738117210).jpg"
+    }
+  },
+  {
+    "id": "serra-de-agua",
+    "name": "Serra de Água",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Serra de Água in Madeira.",
+      "pt": "Descubra Serra de Água na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/08_serra-de-agua.jpg",
+      "author": "muffinn from Worcester, UK",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMadeira_-_Serra_De_Agua_(33192222750).jpg"
+    }
+  },
+  {
+    "id": "ponta-delgada",
+    "name": "Ponta Delgada",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Ponta Delgada in Madeira.",
+      "pt": "Descubra Ponta Delgada na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/09_ponta-delgada.jpg",
+      "author": "zarco (coeli)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAzulejo_Ponta_Delgada.JPG"
+    }
+  },
+  {
+    "id": "boaventura",
+    "name": "Boaventura",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Boaventura in Madeira.",
+      "pt": "Descubra Boaventura na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/10_boaventura.jpg",
+      "author": "Hansueli Krapf",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3A2010-03-03_12_39_30_Portugal-Boaventura.jpg"
+    }
+  },
+  {
+    "id": "arco-de-sao-jorge",
+    "name": "Arco de São Jorge",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Arco de São Jorge in Madeira.",
+      "pt": "Descubra Arco de São Jorge na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/11_arco-de-sao-jorge.jpg",
+      "author": "Wilrooij",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AQuinta_do_Arco_-_Roseiral.jpg"
+    }
+  },
+  {
+    "id": "sao-jorge",
+    "name": "São Jorge",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore São Jorge in Madeira.",
+      "pt": "Descubra São Jorge na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/12_sao-jorge.jpg",
+      "author": "PESP/ Wikimedia",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AIgreja_Matriz_de_S%C3%A3o_Jorge_20190812_190425.jpg"
+    }
+  },
+  {
+    "id": "porto-da-cruz",
+    "name": "Porto da Cruz",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Explore Porto da Cruz in Madeira.",
+      "pt": "Descubra Porto da Cruz na Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/13_porto-da-cruz.jpg",
+      "author": "Autor desconhecido",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3APorto_da_Cruz%2C_Madeira%2C_1934.jpg"
+    }
+  }
+]);
 // Visitor information is separate from the stories attached to individual stickers.
 const PLACE_INFO = {
   'sao-vicente': [
@@ -646,17 +857,17 @@ function renderPlaces(id) {
     const f = id => `<button type="button" data-place-filter="${id}" aria-pressed="${placeFilter === id}">${t('filter.' + id)}</button>`;
     el.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1><p class="lead">${t('places.lead')}</p></div><div class="filters" role="group" aria-label="${esc(t('filter.group'))}">${f('all')}${f('recommended')}${f('ps')}${f('mine')}</div><div class="trail-grid">${visible.map(place => {
       const n = place.items.filter(({ s }) => got(s.id)).length;
-      return `<a class="trail-card" href="#/places/${place.id}"><span class="trail-card-art">${photoImg(place, place.photo)}</span><span class="trail-card-body"><h3>${esc(place.name)}</h3><span class="meta">${esc(place.island)} &middot; ${t('stickers', { n: place.items.length })}</span><span class="trail-card-foot"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${n}/${place.items.length}</span></span></a>`;
+      return `<a class="trail-card" href="#/places/${place.id}"><span class="trail-card-art">${photoImg(place, place.photo)}</span><span class="trail-card-body"><h3>${esc(place.name)}</h3><span class="meta">${esc(place.island)} &middot; ${place.items.length ? t('stickers', { n: place.items.length }) : esc(EN({ en: 'Stickers coming soon', pt: 'Cromos em breve' }))}</span>${place.items.length ? `<span class="trail-card-foot"><span class="bar"><span style="width:${n / place.items.length * 100}%"></span></span>${n}/${place.items.length}</span>` : ''}</span></a>`;
     }).join('') || `<p class="empty-state">${t('places.filterEmpty')}</p>`}</div></div>`;
     return;
   }
   const place = albums.find(x => x.id === id);
   if (!place) { el.innerHTML = `<div class="wrap page-head"><h1>${t('places.empty')}</h1><a href="#/places">${t('places.open')}</a></div>`; return; }
   const n = place.items.filter(({ s }) => got(s.id)).length;
-  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p><div class="progress-row"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div></div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap"><section class="section"><div class="section-title"><h2>${esc(EN({ en: 'Discover ' + place.name, pt: 'Descobrir ' + place.name }))}</h2></div><div class="story-grid">${(PLACE_INFO[place.id] || []).map(info => `<article class="info-card story-card"><h3>${esc(EN(info.title))}</h3><p>${esc(EN(info.text))}</p><a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(EN({ en: 'Read more', pt: 'Saber mais' }))}</a></article>`).join('')}</div></section><section class="section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div>${place.items.map(({ s, trail }) => {
+  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p>${place.items.length ? `<div class="progress-row"><span class="bar"><span style="width:${n / place.items.length * 100}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div>` : `<p>${esc(EN({ en: 'Stickers coming soon', pt: 'Cromos em breve' }))}</p>`}</div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap">${(PLACE_INFO[place.id] || []).length ? `<section class="section"><div class="section-title"><h2>${esc(EN({ en: 'Discover ' + place.name, pt: 'Descobrir ' + place.name }))}</h2></div><div class="story-grid">${(PLACE_INFO[place.id] || []).map(info => `<article class="info-card story-card"><h3>${esc(EN(info.title))}</h3><p>${esc(EN(info.text))}</p><a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(EN({ en: 'Read more', pt: 'Saber mais' }))}</a></article>`).join('')}</div></section>` : ''}${place.items.length ? `<section class="section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div>${place.items.map(({ s, trail }) => {
     const c = s.info;
     return `<article class="place"><div class="place-sticker">${cromoHTML(s, trail)}</div><div class="info-card story-card place-card"><span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}</span><h3>${esc(EN(c.title))}</h3>${c.place ? `<p class="muted">${esc(EN(c.place))}</p>` : ''}<p>${esc(EN(c.story))}</p>${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}${c.source ? `<p class="muted">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}<ul>${s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('')}</ul><a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></div></article>`;
-  }).join('')}</section></div>`;
+  }).join('')}</section>` : ''}</div>`;
 }
 
 function renderAlbum() {
