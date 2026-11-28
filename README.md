@@ -46,6 +46,15 @@ The check-in camera can apply a live filter, baked into the sticker photo, when 
 - Size: `camera/` is about 23 MB (wasm about 19 MB, models about 4 MB, plus MediaPipe Apache 2.0 notes in `camera/vendor/mediapipe/README.md`). A visitor downloads about 13 MB the first time, then it is cached. Serve `.wasm`, `.mjs`, `.task` and `.tflite` with the right types (`server.cjs` already does).
 - Face tracking has only been tested with a fake camera video so far, not on real faces or phones.
 
+## Story stickers and filters for Larano and Porto Santo (branch `trail-filters-larano-ps`)
+
+Two more story packs in `data/stories.js`, each with four stickers and a camera filter per sticker in `camera/filters.js`:
+
+- **From Cliff to Glass** (`larano`): `risco-wind` (Boca do Risco coast behind you; open your mouth for a gust that blows your cap away), `borracho` (the wine carriers' goatskin; open your mouth for a sip), `mill-steam` (steam mill cap and whistle; steam out of your ears), `cane-toast` (QR chapter: cane-juice toast, same filter for everyone).
+- **The Other Island** (`ps-pr-2`): `ps-cannon` (open your mouth to fire the old cannon), `ps-forest` (plant a pine with each open mouth), `ps-prisms` (basalt columns that grow when you sing), `ps-caco` (QR chapter: drag the bolo do caco to your mouth and bite it).
+
+Facts come from the sources listed in each story; anything creative or unconfirmed is flagged in `evidence` and `notice`. Only the Boca do Risco and Pico do Castelo points are confirmed. No partner business is confirmed.
+
 ## Social Corner, points and giving back (branch `community-points`)
 
 Card B23 (*Gift to the Community*) in the app. Code in `community.js` and `community.css`; rules, partners, rewards and texts (EN and PT) in `data/community.js`. Saved on the device like the album (`localStorage`, key `mtt2-community`).
