@@ -216,7 +216,7 @@ const I18N = {
     'album.start': 'Start with a quiet trail: {links}.',
     'album.try': 'To try it without going: open any sticker and press “Simulate visit”.',
     'album.reset': 'Empty my album on this device',
-    'reset.confirm': 'Empty your album on this device? Your stickers and photos will be deleted, but your earned points and community history will remain.',
+    'reset.confirm': 'Empty your album on this device? Your stickers, photos and points will be deleted. Your posts in the Social Corner will remain.',
 
     // How to play
     'how.eyebrow': 'How to play',
@@ -527,7 +527,7 @@ const I18N = {
     'album.start': 'Comece por um percurso tranquilo: {links}.',
     'album.try': 'Para experimentar sem sair de casa: abra um cromo e carregue em «Simular visita».',
     'album.reset': 'Esvaziar a minha caderneta neste dispositivo',
-    'reset.confirm': 'Esvaziar a sua caderneta neste dispositivo? Os seus cromos e fotografias serão apagados, mas os pontos ganhos e o histórico da comunidade ficam.',
+    'reset.confirm': 'Esvaziar a sua caderneta neste dispositivo? Os seus cromos, fotografias e pontos serão apagados. As suas publicações no Canto Social ficam.',
 
     // How to play
     'how.eyebrow': 'Como jogar',

@@ -1078,11 +1078,10 @@ document.addEventListener('click', e => {
   if (d.action === 'collect') startCollect();
   else if (d.action === 'reset') {
     if (confirm(t('reset.confirm'))) {
-      const previous = album;
-      const carry = points() - (typeof communityBalance === 'function' ? communityBalance() : 0)
-        + (typeof quietCount === 'function' ? quietCount() * rule('quiet-time').pts : 0);
-      album = { v: 2, stops: {}, bonus: {}, carry };
-      if (!persist()) { album = previous; return; }
+      const previous = album, previousLedger = typeof CM !== 'undefined' ? CM.ledger : null;
+      album = { v: 2, stops: {}, bonus: {}, carry: 0 };
+      if (previousLedger) CM.ledger = [];
+      if (!persist() || (previousLedger && !cmSave())) { album = previous; if (previousLedger) CM.ledger = previousLedger; return; }
       refreshPoints(); refreshMapData(); renderAlbum();
     }
   }
