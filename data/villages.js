@@ -4,7 +4,8 @@
 
    FIELDS
    - id, name, municipality, island
-   - lat, lon        coords: 'source' (published) or 'estimate' (planning only, NOT for navigation)
+   - lat, lon        coords: 'source' (OpenStreetMap place point) or 'estimate' (planning only, NOT for navigation)
+   - photo           image in the app repo (credits and licences: img/vilas/CREDITOS.md)
    - population      { value, year, note } or null
    - calm            1 = can get busy at peak times, 2 = quiet most of the time, 3 = very quiet
    - type            coast | fishing | valley | mountain | cliff | farming | fajã | garden | heritage
@@ -21,13 +22,14 @@ window.VILLAGES = [
     "name": "Ribeira da Janela",
     "municipality": "Porto Moniz",
     "island": "Madeira",
-    "lat": 32.80972,
-    "lon": -17.15278,
+    "lat": 32.84788,
+    "lon": -17.15798,
     "coords": "source",
+    "photo": "img/vilas/01_ribeira-da-janela.jpg",
     "population": {
       "value": 200,
-      "year": 2026,
-      "note": "about 200, from the PR 15 briefing"
+      "year": 2021,
+      "note": "Census 2021 (about 200)"
     },
     "calm": 3,
     "type": "valley",
@@ -72,7 +74,8 @@ window.VILLAGES = [
     },
     "sources": [
       "trilhos/04-ribeira-da-janela-pr15/briefing.md",
-      "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"
+      "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -81,9 +84,10 @@ window.VILLAGES = [
     "name": "Seixal",
     "municipality": "Porto Moniz",
     "island": "Madeira",
-    "lat": 32.8228,
-    "lon": -17.1086,
-    "coords": "estimate",
+    "lat": 32.8257,
+    "lon": -17.10664,
+    "coords": "source",
+    "photo": "img/vilas/02_seixal.jpg",
     "population": {
       "value": 650,
       "year": null,
@@ -133,7 +137,8 @@ window.VILLAGES = [
     "sources": [
       "https://www.portugalvisitor.com/madeira/seixal-guide",
       "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/seixal-beach",
-      "https://www.e-konomista.pt/praia-do-seixal/"
+      "https://www.e-konomista.pt/praia-do-seixal/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -142,9 +147,10 @@ window.VILLAGES = [
     "name": "Achadas da Cruz",
     "municipality": "Porto Moniz",
     "island": "Madeira",
-    "lat": 32.8355,
-    "lon": -17.2085,
-    "coords": "estimate",
+    "lat": 32.84094,
+    "lon": -17.20844,
+    "coords": "source",
+    "photo": "img/vilas/03_achadas-da-cruz.jpg",
     "population": null,
     "calm": 3,
     "type": "cliff",
@@ -190,7 +196,8 @@ window.VILLAGES = [
     "sources": [
       "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/teleferico-das-achadas-da-cruz/",
       "https://www.portomoniz.pt/en/visit/points-interest/cable-car",
-      "https://www.komoot.com/highlight/210227"
+      "https://www.komoot.com/highlight/210227",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -199,9 +206,10 @@ window.VILLAGES = [
     "name": "Ponta do Pargo",
     "municipality": "Calheta",
     "island": "Madeira",
-    "lat": 32.81139,
-    "lon": -17.24778,
+    "lat": 32.81302,
+    "lon": -17.248,
     "coords": "source",
+    "photo": "img/vilas/04_ponta-do-pargo.jpg",
     "population": {
       "value": 909,
       "year": 2011,
@@ -251,7 +259,8 @@ window.VILLAGES = [
     "sources": [
       "https://en.wikipedia.org/wiki/Ponta_do_Pargo",
       "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-farol-da-ponta-do-pargo/",
-      "https://maps.adac.de/poi/ponta-do-pargo"
+      "https://maps.adac.de/poi/ponta-do-pargo",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -260,9 +269,10 @@ window.VILLAGES = [
     "name": "Paul do Mar",
     "municipality": "Calheta",
     "island": "Madeira",
-    "lat": 32.75889,
-    "lon": -17.23028,
+    "lat": 32.75477,
+    "lon": -17.22724,
     "coords": "source",
+    "photo": "img/vilas/05_paul-do-mar.jpg",
     "population": {
       "value": 871,
       "year": 2011,
@@ -311,7 +321,8 @@ window.VILLAGES = [
     },
     "sources": [
       "https://en.wikipedia.org/wiki/Paul_do_Mar",
-      "https://visitmadeira.com/en/where-to-go/madeira/west-coast/calheta/paul-do-mar/"
+      "https://visitmadeira.com/en/where-to-go/madeira/west-coast/calheta/paul-do-mar/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -320,9 +331,10 @@ window.VILLAGES = [
     "name": "Jardim do Mar",
     "municipality": "Calheta",
     "island": "Madeira",
-    "lat": 32.73861,
-    "lon": -17.21111,
+    "lat": 32.73756,
+    "lon": -17.21113,
     "coords": "source",
+    "photo": "img/vilas/06_jardim-do-mar.jpg",
     "population": {
       "value": 215,
       "year": 2021,
@@ -372,7 +384,8 @@ window.VILLAGES = [
     "sources": [
       "https://aldeiasportuguesas.pt/ilha-da-madeira/calheta/jardim-do-mar/",
       "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-jardim-do-mar/",
-      "https://www.dnoticias.pt/2021/8/7/272130-obras-quebram-a-pacatez-que-cativa-residentes-e-moradores-do-jardim-do-mar/"
+      "https://www.dnoticias.pt/2021/8/7/272130-obras-quebram-a-pacatez-que-cativa-residentes-e-moradores-do-jardim-do-mar/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -381,9 +394,10 @@ window.VILLAGES = [
     "name": "Fajã dos Padres",
     "municipality": "Câmara de Lobos (Quinta Grande)",
     "island": "Madeira",
-    "lat": 32.6535,
-    "lon": -17.0185,
-    "coords": "estimate",
+    "lat": 32.65675,
+    "lon": -17.02555,
+    "coords": "source",
+    "photo": "img/vilas/07_faja-dos-padres.jpg",
     "population": null,
     "calm": 2,
     "type": "fajã",
@@ -428,7 +442,8 @@ window.VILLAGES = [
     },
     "sources": [
       "https://visitmadeira.com/pt/meios-de-transporte/teleferico-da-faja-dos-padres/",
-      "https://comiviajeros.com/?p=85880"
+      "https://comiviajeros.com/?p=85880",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -437,9 +452,10 @@ window.VILLAGES = [
     "name": "Serra de Água",
     "municipality": "Ribeira Brava",
     "island": "Madeira",
-    "lat": 32.7225,
-    "lon": -17.0255,
-    "coords": "estimate",
+    "lat": 32.7271,
+    "lon": -17.0259,
+    "coords": "source",
+    "photo": "img/vilas/08_serra-de-agua.jpg",
     "population": {
       "value": 1000,
       "year": null,
@@ -487,7 +503,8 @@ window.VILLAGES = [
       "pt": "O tempo na serra muda depressa; leve um agasalho."
     },
     "sources": [
-      "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"
+      "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -496,9 +513,10 @@ window.VILLAGES = [
     "name": "Ponta Delgada",
     "municipality": "São Vicente",
     "island": "Madeira",
-    "lat": 32.825,
-    "lon": -16.989,
+    "lat": 32.8282,
+    "lon": -16.9874,
     "coords": "source",
+    "photo": "img/vilas/09_ponta-delgada.jpg",
     "population": {
       "value": 1363,
       "year": 2011,
@@ -549,7 +567,8 @@ window.VILLAGES = [
       "https://wikipedia.com/wiki/Ponta_Delgada,_S%C3%A3o_Vicente",
       "https://www.visitmadeira.com/en-gb/explore/detalhe/ponta-delgada-bathing-complex",
       "https://madeira600.pt/en-gb/homepage-2/church-of-bom-jesus",
-      "https://madeira.rtp.pt/?p=162873"
+      "https://madeira.rtp.pt/?p=162873",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -558,9 +577,10 @@ window.VILLAGES = [
     "name": "Boaventura",
     "municipality": "São Vicente",
     "island": "Madeira",
-    "lat": 32.79194,
-    "lon": -16.97306,
+    "lat": 32.82,
+    "lon": -16.9735,
     "coords": "source",
+    "photo": "img/vilas/10_boaventura.jpg",
     "population": {
       "value": 1221,
       "year": 2011,
@@ -610,7 +630,8 @@ window.VILLAGES = [
     "sources": [
       "https://en.wikipedia.org/wiki/Boaventura,_S%C3%A3o_Vicente",
       "https://visitmadeira.com/fr/ou-aller/madere/cote-nord/sao-vicente/boaventura/",
-      "https://abm.madeira.gov.pt/wp-content/uploads/2019/07/Desdobravel_S_Vicente_2019_Ing.pdf"
+      "https://abm.madeira.gov.pt/wp-content/uploads/2019/07/Desdobravel_S_Vicente_2019_Ing.pdf",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -619,9 +640,10 @@ window.VILLAGES = [
     "name": "Arco de São Jorge",
     "municipality": "Santana",
     "island": "Madeira",
-    "lat": 32.8235,
-    "lon": -16.9475,
-    "coords": "estimate",
+    "lat": 32.8273,
+    "lon": -16.9514,
+    "coords": "source",
+    "photo": "img/vilas/11_arco-de-sao-jorge.jpg",
     "population": null,
     "calm": 3,
     "type": "garden",
@@ -663,7 +685,8 @@ window.VILLAGES = [
     "sources": [
       "https://visitmadeira.com/pt/o-que-fazer/apaixonados-por-cultura/jardins/quinta-do-arco-em-sao-jorge/",
       "https://en.wikipedia.org/wiki/Quinta_do_Arco",
-      "https://elucidariomadeirense.pt/en/articles/252"
+      "https://elucidariomadeirense.pt/en/articles/252",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -672,9 +695,10 @@ window.VILLAGES = [
     "name": "São Jorge",
     "municipality": "Santana",
     "island": "Madeira",
-    "lat": 32.82733,
-    "lon": -16.90704,
+    "lat": 32.8264,
+    "lon": -16.9097,
     "coords": "source",
+    "photo": "img/vilas/12_sao-jorge.jpg",
     "population": null,
     "calm": 3,
     "type": "heritage",
@@ -724,7 +748,8 @@ window.VILLAGES = [
     "sources": [
       "https://www.visitmadeira.com/pt/onde-ir/madeira/costa-norte/santana/igreja-matriz-de-sao-jorge/",
       "https://visitmadeira.com/pt/onde-ir/madeira/pontos-de-interesse-em-santana/",
-      "https://visitmadeira.com/en/where-to-go/madeira/north-coast/santana/vigia-viewpoint/"
+      "https://visitmadeira.com/en/where-to-go/madeira/north-coast/santana/vigia-viewpoint/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -733,9 +758,10 @@ window.VILLAGES = [
     "name": "Porto da Cruz",
     "municipality": "Machico",
     "island": "Madeira",
-    "lat": 32.7705,
-    "lon": -16.8275,
-    "coords": "estimate",
+    "lat": 32.7725,
+    "lon": -16.8286,
+    "coords": "source",
+    "photo": "img/vilas/13_porto-da-cruz.jpg",
     "population": null,
     "calm": 2,
     "type": "coast",
@@ -781,7 +807,8 @@ window.VILLAGES = [
     "sources": [
       "trilhos/01-porto-da-cruz-larano/briefing.md",
       "https://www.islands.com/1884244/porto-da-cruz-hidden-village-portugal-madeira-island-black-sand-bold-wave-quiet-moment",
-      "https://visitmadeira.com/en/blog/hannah-and-nick/5-charming-villages-in-madeira-you-can-t-miss/"
+      "https://visitmadeira.com/en/blog/hannah-and-nick/5-charming-villages-in-madeira-you-can-t-miss/",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   },
@@ -790,9 +817,10 @@ window.VILLAGES = [
     "name": "Camacha (Porto Santo)",
     "municipality": "Porto Santo",
     "island": "Porto Santo",
-    "lat": 33.0872,
-    "lon": -16.344,
+    "lat": 33.087,
+    "lon": -16.3422,
     "coords": "source",
+    "photo": "img/vilas/14_camacha-porto-santo.jpg",
     "population": null,
     "calm": 3,
     "type": "farming",
@@ -840,7 +868,8 @@ window.VILLAGES = [
       "https://www.porto-santo.com/en/cardina-museum.html",
       "https://cm-portosanto.pt/?p=26667",
       "https://cm-portosanto.pt/wp-content/uploads/LOW_Guia_NaturalCultural_ING.pdf",
-      "https://windmillworld.com/europe/portosanto.htm"
+      "https://windmillworld.com/europe/portosanto.htm",
+      "https://nominatim.openstreetmap.org/ (OpenStreetMap place point, checked 2026-11-28)"
     ],
     "status": "draft"
   }

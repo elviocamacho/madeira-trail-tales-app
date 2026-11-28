@@ -13,7 +13,8 @@ HEADER = """/* Madeira Trail Tales · Quiet villages (card C08 · Over-Tourism).
 
    FIELDS
    - id, name, municipality, island
-   - lat, lon        coords: 'source' (published) or 'estimate' (planning only, NOT for navigation)
+   - lat, lon        coords: 'source' (OpenStreetMap place point) or 'estimate' (planning only, NOT for navigation)
+   - photo           image in the app repo (credits and licences: img/vilas/CREDITOS.md)
    - population      { value, year, note } or null
    - calm            1 = can get busy at peak times, 2 = quiet most of the time, 3 = very quiet
    - type            coast | fishing | valley | mountain | cliff | farming | fajã | garden | heritage

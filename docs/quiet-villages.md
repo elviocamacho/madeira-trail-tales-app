@@ -25,11 +25,12 @@ Calm: 3 very quiet, 2 quiet most of the time (busy on summer afternoons or with 
 
 ## Data format
 
-Each village has: id, name, municipality, island, lat, lon, coords (source or estimate), population, calm, type, pack, instead (en, pt), summary, highlights, taste, quietTip, access, care, sources, status (draft or checked). The list is loaded as window.VILLAGES, in the same style as data/community.js.
+Each village has: id, name, municipality, island, lat, lon, coords (source or estimate), photo, population, calm, type, pack, instead (en, pt), summary, highlights, taste, quietTip, access, care, sources, status (draft or checked). The list is loaded as window.VILLAGES, in the same style as data/community.js.
 
 ## Watch out
 
-- Coordinates marked estimate are for planning, not for navigation.
+- Coordinates are the OpenStreetMap place point of each village (checked 2026-11-28). They mark the village, not a trailhead: do not use them for navigation on a trail.
+- Photos are in img/vilas/ (Wikimedia Commons); credits and licences are in img/vilas/CREDITOS.md and must be shown where a photo is used.
 - Every entry is draft: check opening hours, prices and festival dates before promising anything.
 - Ponta Delgada fills up for the Senhor Bom Jesus pilgrimage (late August to early September): do not send walkers then.
 - Sources are in each entry.

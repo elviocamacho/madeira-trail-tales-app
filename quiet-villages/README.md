@@ -38,7 +38,8 @@ Calm: **3** very quiet · **2** quiet most of the time (busy on summer afternoon
 
 ## Watch out
 
-- Coordinates marked `estimate` are for planning, **not for navigation** (same rule as the GPX files).
+- Coordinates are the OpenStreetMap place point of each village (checked 2026-11-28); they mark the village, **not a trailhead**.
+- `photo` points to `img/vilas/`; credits and licences are in `img/vilas/CREDITOS.md`.
 - Every entry is `draft`: check opening hours, prices (cable cars, rose garden) and festival dates before promising anything.
 - Ponta Delgada fills up for the Senhor Bom Jesus pilgrimage (late August to early September): don't send walkers then.
 - Sources are in each entry's `sources`.
