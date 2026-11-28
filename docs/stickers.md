@@ -20,8 +20,7 @@ Palette: ink #0d3c35, cream #e7e0d2, sage #9abea5, gold #f3c46b.
 
 ## How to plug in
 
-1. Copy art/*.png to img/stickers/.
-2. Add sticker-art.js to index.html before community.js. It sets window.STICKER_ART so each stop id points to img/stickers/<id>.png.
+Already done in this repository: the art is in img/stickers/ and index.html loads stickers/sticker-art.js before community.js. It sets window.STICKER_ART so each stop id points to img/stickers/<id>.png.
 
 ## Regenerate
 
@@ -31,4 +30,4 @@ Scenes are Blender Python (pip install bpy pillow). stickers3d.py holds the 14 s
 
 These are clean stylised 3D models, not photographs. Places such as the cliff and the pines read as models. Real photos need the team's own pictures or openly licensed ones with the licence checked.
 
-The PNG files are not in this repository yet; they are in the 08-stickers package.
+The art is in img/stickers/, the die-cut and flat versions and the Blender scripts are in stickers/. index.html already loads stickers/sticker-art.js.

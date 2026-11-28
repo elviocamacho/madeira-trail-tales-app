@@ -23,4 +23,4 @@ The PR 15 and Larano stickers reuse the wine glass and vine crown renders (see d
 
 ## Note
 
-The scripts and the notebook are in the team package; they are not in this repository yet.
+The Colab notebook is in blender/ and embeds the filter scripts. The sticker scenes are in stickers/blender/.

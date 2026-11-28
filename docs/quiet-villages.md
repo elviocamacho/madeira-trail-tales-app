@@ -33,3 +33,7 @@ Each village has: id, name, municipality, island, lat, lon, coords (source or es
 - Every entry is draft: check opening hours, prices and festival dates before promising anything.
 - Ponta Delgada fills up for the Senhor Bom Jesus pilgrimage (late August to early September): do not send walkers then.
 - Sources are in each entry.
+
+## In this repository
+
+The list, the offline editor and the build script are in quiet-villages/. index.html loads data/villages.js, so the list is available as window.VILLAGES. No screen shows it yet.
