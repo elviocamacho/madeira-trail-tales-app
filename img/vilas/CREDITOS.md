@@ -5,7 +5,7 @@ Todas as imagens vêm do Wikimedia Commons. Reutilização sujeita à licença i
 | Ficheiro | Vila | Original no Commons | Autor | Licença |
 |---|---|---|---|---|
 | 01_ribeira-da-janela.jpg | Ribeira da Janela | [Ilhéus da Ribeira da Janela - Ilha da Madeira - Portugal (1388628372).jpg](https://commons.wikimedia.org/wiki/File%3AIlh%C3%A9us_da_Ribeira_da_Janela_-_Ilha_da_Madeira_-_Portugal_(1388628372).jpg) | Vitor Oliveira from Torres Vedras, PORTUGAL | CC BY-SA 2.0 |
-| 02_seixal.jpg | Seixal | [Baía do Seixal Seixal 01.jpg](https://commons.wikimedia.org/wiki/File%3ABa%C3%ADa_do_Seixal_Seixal_01.jpg) | GualdimG | CC BY-SA 4.0 |
+| 02_seixal.jpg | Seixal | [Seixal - Fontenário de Santo António - 2025-10-02 19-58-37 001.JPG](https://commons.wikimedia.org/wiki/File%3ASeixal_-_Fonten%C3%A1rio_de_Santo_Ant%C3%B3nio_-_2025-10-02_19-58-37_001.JPG) (cropped and resized) | Giladtop | CC BY-SA 4.0 |
 | 03_achadas-da-cruz.jpg | Achadas da Cruz | [Lanovka u Achadas da Cruz.JPG](https://commons.wikimedia.org/wiki/File%3ALanovka_u_Achadas_da_Cruz.JPG) | zarco (coeli) | Public domain |
 | 04_ponta-do-pargo.jpg | Ponta do Pargo | [Maják Ponta do Pargo.JPG](https://commons.wikimedia.org/wiki/File%3AMaj%C3%A1k_Ponta_do_Pargo.JPG) | Zarco | Public domain |
 | 05_paul-do-mar.jpg | Paul do Mar | [Paúl do Mar from Miradouro do Massapez, Fajã da Ovelha, Madeira, 2023 May.jpg](https://commons.wikimedia.org/wiki/File%3APa%C3%BAl_do_Mar_from_Miradouro_do_Massapez%2C_Faj%C3%A3_da_Ovelha%2C_Madeira%2C_2023_May.jpg) | Ximonic (Simo Räsänen) | CC BY-SA 4.0 |
