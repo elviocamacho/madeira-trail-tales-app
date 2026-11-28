@@ -1,7 +1,8 @@
 /* Canvas camera filters. Each filter: { id, name, options?, draw(ctx, W, H, t, s) }
  * s = per-session state { anchor:{x,y} (0..1), scale, option, particles }.
  * Filters are drawn on top of the camera frame every animation frame and
- * baked into the captured photo. No external images: everything is procedural. */
+ * baked into the captured photo. PR 22 and PR 15 filters are procedural plus a few renders in
+ * camera/assets/; the Larano and Porto Santo filters also use the trail photos in img/trails/ as backdrops. */
 (function (MTT) {
   const TAU = Math.PI * 2;
 
@@ -791,6 +792,495 @@
         }
       }
       caption(ctx, W, H, 'The Toast of Bacchus', 'Between Witches and Toasts · Chapter 2 · Ribeira da Janela');
+    }
+  };
+
+  /* ==================================================================
+     From Cliff to Glass (Vereda do Larano) and The Other Island (Porto Santo).
+     Shared helpers: real photos of the places as backdrops (lazy, from img/trails/),
+     feathered person mask, light wrap, ambient light matching for the props, film grain.
+     ================================================================== */
+  const lazyImgs = {};
+  function lazyImg(id, src) { // loads the first time a filter asks for it; null until ready or if it fails
+    let e = lazyImgs[id];
+    if (!e) { e = lazyImgs[id] = { im: null }; const im = new Image(); im.onload = () => { e.im = im; }; im.src = src; }
+    return e.im;
+  }
+  const fxLayers = {};
+  function fxLayer(id, W, H) {
+    const c = fxLayers[id] || (fxLayers[id] = document.createElement('canvas'));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const x = c.getContext('2d', id === 'amb' ? { willReadFrequently: true } : undefined);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = 'none'; x.shadowColor = 'transparent';
+    x.clearRect(0, 0, W, H); return x;
+  }
+  /* Average colour and brightness of the camera frame (call before drawing anything), twice a second. */
+  function ambient(ctx, t, s) {
+    const a = s.amb || (s.amb = { at: -1e9, r: 150, g: 150, b: 150, l: 0.6 });
+    if (t - a.at > 500) {
+      a.at = t;
+      try {
+        const x = fxLayer('amb', 8, 8); x.drawImage(ctx.canvas, 0, 0, 8, 8);
+        const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4; a.r = a.r * 0.5 + r / n * 0.5; a.g = a.g * 0.5 + g / n * 0.5; a.b = a.b * 0.5 + b / n * 0.5;
+        a.l = (0.3 * a.r + 0.59 * a.g + 0.11 * a.b) / 255;
+      } catch { /* tainted canvas: keep the last value */ }
+    }
+    return a;
+  }
+  /* Grade a layer of inserted art to the scene light, then composite it with a soft contact shadow. */
+  function placeProps(ctx, P, a, shadow = 0.45) {
+    P.globalCompositeOperation = 'source-atop';
+    P.fillStyle = `rgba(${a.r | 0},${a.g | 0},${a.b | 0},.16)`; P.fillRect(0, 0, P.canvas.width, P.canvas.height);
+    if (a.l < 0.5) { P.fillStyle = `rgba(0,0,0,${(0.5 - a.l) * 0.9})`; P.fillRect(0, 0, P.canvas.width, P.canvas.height); }
+    P.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.shadowColor = `rgba(0,0,0,${shadow})`; ctx.shadowBlur = P.canvas.width * 0.022; ctx.shadowOffsetY = P.canvas.width * 0.012;
+    ctx.drawImage(P.canvas, 0, 0); ctx.restore();
+  }
+  function cutPerson(L, s, W, H, feather = 5) { // keeps the person in front, with a soft edge
+    L.save(); L.globalCompositeOperation = 'destination-out';
+    if (s.mask) { L.filter = `blur(${feather}px)`; L.drawImage(s.mask, 0, 0, W, H); L.filter = 'none'; L.globalAlpha = 0.85; L.drawImage(s.mask, 0, 0, W, H); }
+    else { const g = L.createRadialGradient(W / 2, H * 0.5, W * 0.16, W / 2, H * 0.5, W * 0.5); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = g; L.fillRect(0, 0, W, H); }
+    L.restore();
+  }
+  function lightWrap(ctx, bg, s, W, H) { // a little of the backdrop's light spills onto the person's edge
+    if (!s.mask) return;
+    const w = Math.round(W / 3), h = Math.round(H / 3), x = fxLayer('wrap', w, h);
+    x.filter = 'blur(7px)'; x.drawImage(bg, 0, 0, w, h); x.filter = 'none';
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(s.mask, 0, 0, w, h);
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.22; ctx.drawImage(x.canvas, 0, 0, W, H); ctx.restore();
+  }
+  let grainTile = null;
+  function grain(ctx, W, H) {
+    if (!grainTile) { grainTile = document.createElement('canvas'); grainTile.width = grainTile.height = 128; const g = grainTile.getContext('2d'), d = g.createImageData(128, 128);
+      for (let i = 0; i < d.data.length; i += 4) { const v = 96 + Math.random() * 64; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+    ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.1;
+    const ox = (Math.random() * 128) | 0, oy = (Math.random() * 128) | 0;
+    for (let y = -oy; y < H; y += 128) for (let x = -ox; x < W; x += 128) ctx.drawImage(grainTile, x, y);
+    ctx.restore();
+  }
+  function coverDraw(L, im, W, H, zoom, px, py) {
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zoom, w = im.naturalWidth * k, h = im.naturalHeight * k;
+    L.drawImage(im, (W - w) / 2 + px * (w - W) / 2, (H - h) / 2 + py * (h - H) / 2, w, h);
+  }
+  function facesOr(s, W, H) { // tracked faces, or one stand-in so the art still shows without tracking
+    if (s.faces && s.faces.length) return s.faces;
+    const cx = s.anchor.x * W, cy = s.anchor.y * H, w = W * 0.3;
+    return [{ cx, cy, w, h: w * 1.3, angle: 0, chin: { x: cx, y: cy + w * 1.3 }, mouth: { x: cx, y: cy + w * 0.98 }, mouthOpen: 0, left: { x: cx - w / 2, y: cy + w * 0.55 }, right: { x: cx + w / 2, y: cy + w * 0.55 }, standIn: true }];
+  }
+  const anyMouth = (s) => (s.faces || []).some((f) => f.mouthOpen > 0.09);
+  function rising(s, key, on, t, cool = 900) { // true once when `on` becomes true, with a cool-down
+    const k = s.keys || (s.keys = {}), e = k[key] || (k[key] = { was: false, at: -1e9 });
+    const fire = on && !e.was && t - e.at > cool; e.was = on; if (fire) e.at = t; return fire;
+  }
+  function shout(ctx, W, H, text, since, col, ms = 1500) {
+    if (since > ms) return;
+    const k = Math.min(1, since / 220), fade = since > ms - 400 ? (ms - since) / 400 : 1;
+    ctx.save(); ctx.globalAlpha = Math.max(0, fade); ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.round(W * 0.11 * (0.65 + 0.35 * k))}px 'Young Serif', Georgia, serif`;
+    ctx.lineWidth = W * 0.012; ctx.strokeStyle = 'rgba(20,10,0,.55)'; ctx.strokeText(text, W / 2, H * 0.16);
+    ctx.fillStyle = col; ctx.fillText(text, W / 2, H * 0.16); ctx.restore();
+  }
+  function puff(x, px, py, r, a, col = '255,255,255') {
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.6, `rgba(${col},${a * 0.45})`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
+  }
+  /* A cap on a tracked head. kind 'peak' = hiking cap with a peak, 'flat' = wool flat cap. off = flying offset. */
+  function headCap(x, f, kind, col, dark, off) {
+    const w = f.w * (kind === 'flat' ? 1.22 : 1.08), h = w * (kind === 'flat' ? 0.3 : 0.5);
+    x.save(); x.translate(f.cx + (off ? off.x : 0), f.cy + f.h * 0.04 + (off ? off.y : 0)); x.rotate(f.angle + (off ? off.r : 0));
+    if (kind === 'peak') { // peak pointing to the viewer's left
+      const bg = x.createLinearGradient(-w * 0.9, 0, 0, h * 0.2); bg.addColorStop(0, dark); bg.addColorStop(1, col);
+      x.fillStyle = bg; x.beginPath(); x.ellipse(-w * 0.42, -h * 0.02, w * 0.5, h * 0.2, -0.12, 0, TAU); x.fill();
+    } else { x.fillStyle = dark; x.beginPath(); x.ellipse(-w * 0.1, h * 0.02, w * 0.6, h * 0.3, -0.06, 0, TAU); x.fill(); }
+    const g = x.createRadialGradient(-w * 0.15, -h * 0.75, w * 0.05, 0, -h * 0.3, w * 0.7);
+    g.addColorStop(0, '#ffffff33'); g.addColorStop(0.08, col); g.addColorStop(1, dark);
+    x.fillStyle = col; x.beginPath(); x.moveTo(-w / 2, 0);
+    x.bezierCurveTo(-w * 0.52, -h * (kind === 'flat' ? 0.9 : 1.25), w * 0.52, -h * (kind === 'flat' ? 1.05 : 1.25), w / 2, 0);
+    x.quadraticCurveTo(0, h * 0.22, -w / 2, 0); x.fill(); x.fillStyle = g; x.fill();
+    x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = Math.max(1, w * 0.008);
+    for (const u of [-0.25, 0, 0.25]) { x.beginPath(); x.moveTo(u * w * 0.2, -h * (kind === 'flat' ? 0.95 : 1.2)); x.quadraticCurveTo(u * w * 1.1, -h * 0.5, u * w * 1.5, h * 0.05); x.stroke(); }
+    if (kind === 'flat') { x.fillStyle = dark; x.beginPath(); x.arc(0, -h * 0.97, w * 0.03, 0, TAU); x.fill(); }
+    x.restore();
+  }
+  function glassOf(x, gx, gy, gs, tilt, level, juice, extra) { // tumbler; level 0..1
+    x.save(); x.translate(gx, gy); x.rotate(tilt);
+    const w = gs * 0.8, h = gs * 1.5, top = -h, tw = w * 1.12;
+    x.beginPath(); x.moveTo(-tw / 2, top); x.lineTo(tw / 2, top); x.lineTo(w / 2, 0); x.lineTo(-w / 2, 0); x.closePath();
+    x.save(); x.clip();
+    x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(-tw, top, tw * 2, h);
+    const ly = -h * 0.88 * level, jg = x.createLinearGradient(0, ly, 0, 0); jg.addColorStop(0, juice[0]); jg.addColorStop(1, juice[1]);
+    x.fillStyle = jg; x.fillRect(-tw, ly, tw * 2, -ly);
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(0, ly, tw * 0.5, gs * 0.05, 0, 0, TAU); x.fill();
+    if (extra) extra(x, w, h, ly);
+    const sh = x.createLinearGradient(-tw / 2, 0, tw / 2, 0); sh.addColorStop(0, 'rgba(255,255,255,.5)'); sh.addColorStop(0.18, 'rgba(255,255,255,.05)'); sh.addColorStop(0.8, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,255,255,.3)');
+    x.fillStyle = sh; x.fillRect(-tw, top, tw * 2, h); x.restore();
+    x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = Math.max(1.5, gs * 0.03); x.stroke();
+    x.beginPath(); x.ellipse(0, top, tw / 2, gs * 0.07, 0, 0, TAU); x.stroke();
+    x.restore();
+  }
+  function caneLeaf(x, px, py, len, ang, c1, c2) {
+    x.save(); x.translate(px, py); x.rotate(ang);
+    const g = x.createLinearGradient(0, 0, len, 0); g.addColorStop(0, c2); g.addColorStop(0.5, c1); g.addColorStop(1, c2);
+    x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len * 0.4, -len * 0.09, len, -len * 0.16); x.quadraticCurveTo(len * 0.45, len * 0.03, 0, len * 0.035); x.fill();
+    x.strokeStyle = 'rgba(245,250,200,.5)'; x.lineWidth = Math.max(1, len * 0.008); x.beginPath(); x.moveTo(0, len * 0.015); x.quadraticCurveTo(len * 0.45, -len * 0.04, len * 0.96, -len * 0.15); x.stroke();
+    x.restore();
+  }
+  function caneStalk(x, px, base, h, lean, t, ph) {
+    const sw = Math.sin(t / 900 + ph) * 0.03 + lean, n = 7, w = h * 0.035;
+    x.save(); x.translate(px, base); x.rotate(sw);
+    for (let i = 0; i < n; i++) {
+      const y0 = -h * i / n, y1 = -h * (i + 1) / n, g = x.createLinearGradient(-w, 0, w, 0);
+      g.addColorStop(0, '#5d6b1e'); g.addColorStop(0.35, '#c9c45a'); g.addColorStop(0.7, '#9aa53a'); g.addColorStop(1, '#4b5a1a');
+      x.fillStyle = g; x.fillRect(-w, y1, w * 2, y0 - y1);
+      x.fillStyle = 'rgba(60,40,10,.55)'; x.fillRect(-w * 1.08, y1 - h * 0.004, w * 2.16, h * 0.008);
+    }
+    for (let i = 0; i < 6; i++) caneLeaf(x, 0, -h * (0.72 + i * 0.05), h * (0.42 - i * 0.02), -Math.PI / 2 + (i % 2 ? 1 : -1) * (0.5 + i * 0.12) + Math.sin(t / 700 + i + ph) * 0.06, '#a8c24a', '#4f7a2a');
+    x.restore();
+  }
+
+  /* ---------- From Cliff to Glass · 1 · Boca do Risco ---------- */
+  F['risco-wind'] = {
+    id: 'risco-wind', tracked: true, name: 'Mouth of Risk', chapter: 'larano-h1', needsMask: true,
+    hint: 'You are at Boca do Risco, above the north coast. Open your mouth to call the wind and hold on to your cap!',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s), f0 = s.face;
+      const g = s.gust || (s.gust = { p: 0, at: -1e9, streaks: [], gulls: [0.2, 0.55, 0.85].map((u, i) => ({ u, v: 0.12 + i * 0.05, y: 0.12 + i * 0.07 })) });
+      if (rising(s, 'gust', anyMouth(s), t, 2600)) { g.p = 1; g.at = t; }
+      g.p = Math.max(0, g.p - 0.006);
+      const wind = 0.3 + g.p;
+      // real photo of the coast from the Boca do Risco path, with head parallax and sea haze
+      const L = fxLayer('bg', W, H), bg = lazyImg('risco', 'img/trails/larano.jpg');
+      if (bg) coverDraw(L, bg, W, H, 1.14, (f0 ? (0.5 - f0.cx / W) * 1.2 : 0) + Math.sin(t / 9000) * 0.25, 0.2);
+      else { const sk = L.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#cfe3ee'); sk.addColorStop(0.45, '#9cc4dc'); sk.addColorStop(0.46, '#2f6f9c'); sk.addColorStop(1, '#1d4f78'); L.fillStyle = sk; L.fillRect(0, 0, W, H); }
+      const hz = L.createLinearGradient(0, H * 0.2, 0, H * 0.6); hz.addColorStop(0, 'rgba(235,244,250,.5)'); hz.addColorStop(1, 'rgba(235,244,250,0)'); L.fillStyle = hz; L.fillRect(0, 0, W, H);
+      L.globalAlpha = 0.3; mist(L, W, H, t * (1 + g.p * 3)); L.globalAlpha = 1;
+      for (const b of g.gulls) { // gulls riding the updraught
+        b.u -= b.v * 0.004 * (0.6 + wind); if (b.u < -0.1) { b.u = 1.1; b.y = 0.08 + Math.random() * 0.25; }
+        const x = b.u * W, y = b.y * H + Math.sin(t / 500 + b.v * 50) * H * 0.012, sp = W * 0.035, fl = Math.sin(t / 180 + b.v * 30) * 0.35;
+        L.strokeStyle = 'rgba(250,250,250,.95)'; L.lineWidth = Math.max(2, W * 0.005); L.lineCap = 'round';
+        L.beginPath(); L.moveTo(x - sp, y - sp * (0.3 + fl)); L.quadraticCurveTo(x - sp * 0.4, y - sp * 0.5, x, y); L.quadraticCurveTo(x + sp * 0.4, y - sp * 0.5, x + sp, y - sp * (0.3 + fl)); L.stroke();
+      }
+      cutPerson(L, s, W, H); ctx.drawImage(L.canvas, 0, 0); lightWrap(ctx, L.canvas, s, W, H);
+      // cool sea light on the whole frame
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(150,200,235,.28)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      // the cap: flies off with the gust and comes back
+      const P = fxLayer('props', W, H), since = t - g.at;
+      for (const f of facesOr(s, W, H)) {
+        let off = null;
+        if (since < 2400) { const u = since / 2400, back = u > 0.7 ? (u - 0.7) / 0.3 : 0, out = Math.min(1, u / 0.7), k = out * (1 - back);
+          off = { x: -k * W * 0.75, y: -Math.sin(out * Math.PI) * H * 0.22 * (1 - back) - k * H * 0.05, r: -k * 5 }; }
+        headCap(P, f, 'peak', '#1f6f63', '#0d3c35', off);
+      }
+      placeProps(ctx, P, a);
+      // wind streaks and spray in front of everything
+      while (g.streaks.length < 46) g.streaks.push({ x: Math.random(), y: Math.random(), l: 0.05 + Math.random() * 0.14, v: 0.6 + Math.random() });
+      ctx.save(); ctx.lineCap = 'round';
+      for (const k of g.streaks) {
+        k.x -= k.v * 0.012 * wind; if (k.x < -0.25) { k.x = 1.1; k.y = Math.random(); }
+        const y = k.y * H + Math.sin(k.x * 9 + k.v * 20) * H * 0.012;
+        ctx.strokeStyle = `rgba(255,255,255,${0.1 + 0.3 * Math.min(1, wind - 0.3) + 0.06})`; ctx.lineWidth = Math.max(1, W * 0.0022 * k.v);
+        ctx.beginPath(); ctx.moveTo(k.x * W, y); ctx.lineTo((k.x + k.l * wind) * W, y - H * 0.006); ctx.stroke();
+        if (k.v > 1.25) puff(ctx, k.x * W, H * (0.82 + k.y * 0.2), W * 0.012 * wind, 0.35);
+      }
+      ctx.restore();
+      shout(ctx, W, H, 'Whoooosh!', since, '#eaf6ff', 1500);
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'The Mouth of Risk', 'From Cliff to Glass · Chapter 1 · Boca do Risco');
+    }
+  };
+
+  /* ---------- From Cliff to Glass · 2 · the wine carriers ---------- */
+  function wineskin(x, bx, by, sz, rot) { // goatskin "borracho": body, tied legs, neck spout up-left; returns the spout tip
+    x.save(); x.translate(bx, by); x.rotate(rot);
+    const g = x.createRadialGradient(-sz * 0.25, -sz * 0.3, sz * 0.05, 0, 0, sz * 1.1);
+    g.addColorStop(0, '#d9a56e'); g.addColorStop(0.45, '#9a6034'); g.addColorStop(1, '#4a2a14');
+    x.fillStyle = g; x.beginPath(); x.moveTo(-sz * 0.55, -sz * 0.55);
+    x.bezierCurveTo(-sz * 1.05, -sz * 0.2, -sz * 0.95, sz * 0.7, -sz * 0.2, sz * 0.82);
+    x.bezierCurveTo(sz * 0.6, sz * 0.95, sz * 1.0, sz * 0.3, sz * 0.8, -sz * 0.3);
+    x.bezierCurveTo(sz * 0.65, -sz * 0.75, -sz * 0.1, -sz * 0.85, -sz * 0.55, -sz * 0.55); x.fill();
+    for (const [px, py, r] of [[sz * 0.82, sz * 0.38, 0.5], [-sz * 0.3, sz * 0.86, 2.0], [sz * 0.72, -sz * 0.45, -0.6]]) { // tied-off legs
+      x.save(); x.translate(px, py); x.rotate(r); x.fillStyle = '#7a4a26'; x.beginPath(); x.ellipse(sz * 0.12, 0, sz * 0.18, sz * 0.09, 0, 0, TAU); x.fill();
+      x.strokeStyle = '#e9d8b0'; x.lineWidth = sz * 0.03; x.beginPath(); x.moveTo(sz * 0.02, -sz * 0.09); x.lineTo(sz * 0.02, sz * 0.09); x.stroke(); x.restore();
+    }
+    x.strokeStyle = 'rgba(40,20,8,.5)'; x.lineWidth = sz * 0.018; x.setLineDash([sz * 0.05, sz * 0.05]); // seam
+    x.beginPath(); x.moveTo(-sz * 0.6, -sz * 0.3); x.quadraticCurveTo(0, sz * 0.25, sz * 0.7, -sz * 0.05); x.stroke(); x.setLineDash([]);
+    x.fillStyle = 'rgba(255,235,200,.22)'; x.beginPath(); x.ellipse(-sz * 0.3, -sz * 0.25, sz * 0.3, sz * 0.14, -0.5, 0, TAU); x.fill();
+    x.fillStyle = '#8a5730'; x.beginPath(); x.moveTo(-sz * 0.62, -sz * 0.42); x.lineTo(-sz * 0.98, -sz * 0.95); x.lineTo(-sz * 0.8, -sz * 1.02); x.lineTo(-sz * 0.4, -sz * 0.62); x.fill(); // neck
+    x.strokeStyle = '#e9d8b0'; x.lineWidth = sz * 0.035; x.beginPath(); x.moveTo(-sz * 0.95, -sz * 0.78); x.lineTo(-sz * 0.7, -sz * 0.9); x.stroke();
+    x.restore();
+    const c = Math.cos(rot), sn = Math.sin(rot), tx = -sz * 0.9, ty = -sz * 1.0;
+    return { x: bx + tx * c - ty * sn, y: by + tx * sn + ty * c };
+  }
+  F['borracho'] = {
+    id: 'borracho', tracked: true, name: 'The wine carrier', chapter: 'larano-h2',
+    hint: 'You carry a goatskin of grape must like the borracheiros. Open your mouth for a sip; tilt your head and it sloshes.',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s);
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.3)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      vignette(ctx, W, H, 'rgba(40,18,5,.55)');
+      const P = fxLayer('props', W, H), D = s.drops || (s.drops = []);
+      let sipping = false;
+      for (const f of facesOr(s, W, H)) {
+        const sz = f.w * 0.5 * s.scale, bx = f.cx + f.w * 0.95, by = f.chin.y + f.h * 0.45;
+        P.strokeStyle = '#5a3418'; P.lineWidth = sz * 0.1; P.lineCap = 'round'; // strap over the far shoulder
+        P.beginPath(); P.moveTo(bx - sz * 0.3, by - sz * 0.6); P.quadraticCurveTo(f.cx, f.chin.y + f.h * 0.42, f.cx - f.w * 0.75, f.chin.y + f.h * 0.2); P.stroke();
+        const tip = wineskin(P, bx, by, sz, f.angle * 1.6 + Math.sin(t / 420) * 0.05);
+        if (f.mouthOpen > 0.09 && !f.standIn) { // a thin stream of must from the spout to the mouth
+          sipping = true;
+          const mx = f.mouth.x, my = f.mouth.y, cxp = (tip.x + mx) / 2, cyp = Math.min(tip.y, my) - f.h * 0.35;
+          const sg = P.createLinearGradient(tip.x, tip.y, mx, my); sg.addColorStop(0, '#7a1230'); sg.addColorStop(1, '#b3243f');
+          P.strokeStyle = sg; P.lineWidth = sz * 0.07; P.setLineDash([sz * 0.5, sz * 0.06]); P.lineDashOffset = -t / 6;
+          P.beginPath(); P.moveTo(tip.x, tip.y); P.quadraticCurveTo(cxp, cyp, mx, my); P.stroke(); P.setLineDash([]);
+          P.strokeStyle = 'rgba(255,200,210,.5)'; P.lineWidth = sz * 0.02; P.beginPath(); P.moveTo(tip.x, tip.y - sz * 0.01); P.quadraticCurveTo(cxp, cyp - sz * 0.02, mx, my - sz * 0.01); P.stroke();
+          if (Math.random() < 0.35) D.push({ x: mx + (Math.random() - 0.5) * f.w * 0.2, y: my, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 2, r: sz * (0.02 + Math.random() * 0.03), life: 1 });
+        }
+      }
+      for (const d of D) { d.x += d.vx; d.y += d.vy; d.vy += 0.35; d.life -= 0.03; P.fillStyle = `rgba(150,25,55,${Math.max(0, d.life)})`; P.beginPath(); P.arc(d.x, d.y, d.r, 0, TAU); P.fill(); }
+      s.drops = D.filter((d) => d.life > 0);
+      placeProps(ctx, P, a);
+      const k = s.sip || (s.sip = { ms: 0, at: -1e9, last: t }); const dt = Math.min(60, t - k.last); k.last = t;
+      k.ms = sipping ? k.ms + dt : 0; if (k.ms > 1300 && t - k.at > 3000) { k.at = t; k.ms = 0; }
+      shout(ctx, W, H, 'Saúde!', t - k.at, '#ffd36a');
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'The Wine Carriers', 'From Cliff to Glass · Chapter 2 · Larano');
+    }
+  };
+
+  /* ---------- From Cliff to Glass · 3 · the steam mill ---------- */
+  F['mill-steam'] = {
+    id: 'mill-steam', tracked: true, name: 'Steam since 1927', chapter: 'larano-h3',
+    hint: 'A mill master’s cap for everyone. Open your mouth to blow the steam whistle!',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s), m = s.mill || (s.mill = { st: [], at: -1e9 });
+      const blowing = anyMouth(s); if (rising(s, 'whistle', blowing, t, 1200)) m.at = t;
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,170,90,.32)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      vignette(ctx, W, H, 'rgba(30,18,10,.6)');
+      const P = fxLayer('props', W, H);
+      caneStalk(P, W * 0.03, H * 1.02, H * 0.72, -0.05, t, 0); caneStalk(P, W * 0.1, H * 1.04, H * 0.5, 0.03, t, 2); caneStalk(P, W * 0.97, H * 1.03, H * 0.62, 0.04, t, 4);
+      // brass whistle on a copper pipe, top right
+      const wx = W * 0.84, wy = H * 0.2, ws = W * 0.05;
+      let g = P.createLinearGradient(wx - ws * 0.3, 0, wx + ws * 0.3, 0); g.addColorStop(0, '#6a3518'); g.addColorStop(0.4, '#e0935a'); g.addColorStop(1, '#5a2a12');
+      P.fillStyle = g; P.fillRect(wx - ws * 0.28, wy, ws * 0.56, -H * 0.25);
+      g = P.createLinearGradient(wx - ws, 0, wx + ws, 0); g.addColorStop(0, '#7a5a12'); g.addColorStop(0.3, '#ffe9a0'); g.addColorStop(0.55, '#d9a93a'); g.addColorStop(1, '#6a4a0c');
+      P.fillStyle = g; P.beginPath(); P.roundRect(wx - ws * 0.7, wy, ws * 1.4, ws * 2.2, ws * 0.3); P.fill();
+      P.fillStyle = '#2a1c06'; P.fillRect(wx - ws * 0.7, wy + ws * 0.9, ws * 1.4, ws * 0.22);
+      P.fillStyle = g; P.beginPath(); P.ellipse(wx, wy + ws * 2.2, ws * 0.9, ws * 0.3, 0, 0, TAU); P.fill();
+      const faces = facesOr(s, W, H);
+      for (const f of faces) headCap(P, f, 'flat', '#5a5148', '#2a2520');
+      placeProps(ctx, P, a);
+      // steam: idle wisps from the whistle, a jet while blowing, and out of both ears
+      const add = (x, y, vx, vy, r) => m.st.push({ x, y, vx, vy, r, life: 1 });
+      if (Math.random() < 0.25) add(wx, wy + ws * 1.2, (Math.random() - 0.5) * 0.6, -0.8, ws * 0.5);
+      if (blowing) {
+        for (let i = 0; i < 3; i++) add(wx + (Math.random() - 0.5) * ws, wy + ws, -3 - Math.random() * 3, -2 - Math.random() * 3, ws * (0.7 + Math.random()));
+        for (const f of faces) if (f.mouthOpen > 0.09) for (const [e, d] of [[f.left, -1], [f.right, 1]]) add(e.x, e.y, d * (3 + Math.random() * 3), -1 - Math.random() * 1.5, f.w * 0.12);
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      for (const p of m.st) { p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy = p.vy * 0.97 - 0.05; p.r *= 1.025; p.life -= 0.016; puff(ctx, p.x, p.y, p.r, 0.55 * Math.max(0, p.life), '250,250,245'); }
+      ctx.restore(); m.st = m.st.filter((p) => p.life > 0).slice(-160);
+      shout(ctx, W, H, 'Tuuuut!', t - m.at, '#ffe9a0', 1300);
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'Steam Since 1927', 'From Cliff to Glass · Chapter 3 · Porto da Cruz');
+    }
+  };
+
+  /* ---------- From Cliff to Glass · 4 · the toast (same filter for everyone) ---------- */
+  F['cane-toast'] = {
+    id: 'cane-toast', tracked: true, name: 'From Cliff to Glass', chapter: 'larano-h4', draggable: true, lamp: true,
+    hint: 'A crown of sugar cane for everyone. Drag the glass of cane juice up to your mouth to make a toast: Saúde!',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s);
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,205,110,.36)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      vignette(ctx, W, H, 'rgba(35,25,5,.55)');
+      const P = fxLayer('props', W, H);
+      for (const f of facesOr(s, W, H)) { // cane leaves fanning up from the hairline
+        const n = 9, len = f.w * 0.85 * s.scale;
+        for (let i = 0; i < n; i++) { const u = (i / (n - 1)) * 2 - 1, sw = Math.sin(t / 600 + i) * 0.05;
+          caneLeaf(P, f.cx + Math.cos(f.angle) * u * f.w * 0.42, f.cy + Math.sin(f.angle) * u * f.w * 0.42 + f.h * 0.03 * (1 - u * u), len * (1 - Math.abs(u) * 0.3), f.angle - Math.PI / 2 + u * 0.9 + sw, i % 2 ? '#b9cf55' : '#8fb23e', '#3f6a22'); }
+        P.fillStyle = '#c9c45a'; P.save(); P.translate(f.cx, f.cy + f.h * 0.03); P.rotate(f.angle); P.beginPath(); P.roundRect(-f.w * 0.5, -f.w * 0.035, f.w, f.w * 0.07, f.w * 0.03); P.fill(); P.restore();
+      }
+      const gp = s.lamp || (s.lamp = { x: 0.8, y: 0.8 }), gx = gp.x * W, gy = gp.y * H, gs = W * 0.13 * s.scale;
+      const g = s.toast || (s.toast = { at: -1e9, near: false, sparks: [], n: 0 }), f = s.face;
+      const near = !!f && Math.hypot(gx - f.mouth.x, gy - gs * 1.2 - f.mouth.y) < f.w * 0.8;
+      if (near && !g.near && t - g.at > 2500) { g.at = t; g.n++; for (let i = 0; i < 70; i++) g.sparks.push({ x: gx, y: gy - gs * 1.4, vx: (Math.random() - 0.5) * W * 0.014, vy: -Math.random() * H * 0.016, life: 1, r: W * (0.004 + Math.random() * 0.006) }); }
+      g.near = near; const since = t - g.at, toasting = since < 2200;
+      glassOf(P, gx, gy, gs, toasting ? -0.55 * Math.sin(Math.min(1, since / 400) * Math.PI / 2) : Math.sin(t / 900) * 0.04, toasting ? 0.9 - 0.5 * Math.min(1, since / 1500) : 0.9, ['#d8d66a', '#8fa32a'],
+        (x, w, h, ly) => { x.fillStyle = 'rgba(255,255,255,.55)'; for (const [u, v] of [[-0.2, 0.25], [0.18, 0.5]]) { x.save(); x.translate(w * u, ly * (1 - v) + h * 0.02); x.rotate(u * 3); x.fillRect(-w * 0.16, -w * 0.16, w * 0.32, w * 0.32); x.restore(); }
+          const cg = x.createLinearGradient(w * 0.1, 0, w * 0.3, 0); cg.addColorStop(0, '#c9c45a'); cg.addColorStop(1, '#6f7a22'); x.save(); x.rotate(0.14); x.fillStyle = cg; x.fillRect(w * 0.12, -h * 1.25, w * 0.16, h * 1.2); x.fillStyle = 'rgba(60,40,10,.5)'; x.fillRect(w * 0.11, -h * 0.8, w * 0.18, h * 0.02); x.restore(); });
+      placeProps(ctx, P, a);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; g.sparks = g.sparks.filter((p) => p.life > 0);
+      for (const p of g.sparks) { p.x += p.vx; p.y += p.vy; p.vy += H * 0.0005; p.life -= 0.014; ctx.fillStyle = `rgba(${p.r > W * 0.007 ? '210,255,120' : '255,225,110'},${p.life})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+      ctx.restore();
+      if (toasting) shout(ctx, W, H, 'Saúde!', since, '#ffe07a', 2200);
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'From Cliff to Glass', 'From Cliff to Glass · Chapter 4 · Porto da Cruz');
+    }
+  };
+
+  /* ---------- The Other Island · 1 · the cannon of Pico do Castelo ---------- */
+  F['ps-cannon'] = {
+    id: 'ps-cannon', tracked: true, name: 'The refuge’s cannon', chapter: 'ps-h1',
+    hint: 'Pirates on the horizon! Open your mouth to fire the old cannon of Pico do Castelo.',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s), c = s.cannon || (s.cannon = { at: -1e9, n: 0, smoke: [], ball: null });
+      if (rising(s, 'fire', anyMouth(s), t, 1700)) { c.at = t; c.n++; c.ball = { x: W * 0.6, y: H * 0.72, vx: W * 0.02, vy: -H * 0.018 };
+        for (let i = 0; i < 26; i++) c.smoke.push({ x: W * 0.6, y: H * 0.72, vx: 2 + Math.random() * 7, vy: -Math.random() * 4 - 1, r: W * (0.02 + Math.random() * 0.04), life: 1 }); }
+      const since = t - c.at, rec = since < 600 ? Math.sin((1 - since / 600) * Math.PI / 2) * W * 0.05 : 0;
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,200,120,.3)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      const P = fxLayer('props', W, H);
+      // stone plinth
+      let g = P.createLinearGradient(0, H * 0.84, 0, H); g.addColorStop(0, '#9a9488'); g.addColorStop(1, '#4e4a44');
+      P.fillStyle = g; P.beginPath(); P.moveTo(-W * 0.02, H * 0.86); P.lineTo(W * 0.46, H * 0.84); P.lineTo(W * 0.5, H * 1.01); P.lineTo(-W * 0.02, H * 1.01); P.fill();
+      P.strokeStyle = 'rgba(30,28,25,.45)'; P.lineWidth = 2; for (let i = 0; i < 5; i++) { P.beginPath(); P.moveTo(W * 0.09 * i, H * (0.862 - i * 0.004)); P.lineTo(W * (0.09 * i + 0.02), H); P.stroke(); }
+      for (const u of [0.08, 0.3]) { P.fillStyle = '#b8b2a4'; P.beginPath(); P.moveTo(W * u, H * 0.87); P.lineTo(W * (u + 0.03), H * 0.76); P.lineTo(W * (u + 0.09), H * 0.76); P.lineTo(W * (u + 0.11), H * 0.87); P.fill(); }
+      // rusted iron barrel
+      P.save(); P.translate(W * 0.02 - rec, H * 0.79); P.rotate(-0.12);
+      const bl = W * 0.6, br = H * 0.045;
+      g = P.createLinearGradient(0, -br, 0, br); g.addColorStop(0, '#3a2219'); g.addColorStop(0.3, '#a8623f'); g.addColorStop(0.5, '#7a4630'); g.addColorStop(1, '#22130d');
+      P.fillStyle = g; P.beginPath(); P.moveTo(0, -br * 1.25); P.lineTo(bl, -br * 0.85); P.lineTo(bl, br * 0.85); P.lineTo(0, br * 1.25); P.closePath(); P.fill();
+      for (const u of [0.02, 0.22, 0.5, 0.86, 0.97]) { const r = br * (1.25 - 0.4 * u) * 1.12; P.fillStyle = g; P.fillRect(bl * u, -r, bl * 0.035, r * 2); P.fillStyle = 'rgba(0,0,0,.25)'; P.fillRect(bl * u + bl * 0.03, -r, bl * 0.006, r * 2); }
+      P.fillStyle = g; P.beginPath(); P.arc(-br * 0.5, 0, br * 0.7, 0, TAU); P.fill();
+      P.fillStyle = '#0c0706'; P.beginPath(); P.ellipse(bl, 0, br * 0.3, br * 0.62, 0, 0, TAU); P.fill();
+      P.fillStyle = 'rgba(255,200,150,.12)'; for (let i = 0; i < 40; i++) P.fillRect(Math.random() * bl, (Math.random() - 0.5) * br * 1.6, 3, 2); // rust flecks
+      P.restore();
+      if (c.ball) { c.ball.x += c.ball.vx; c.ball.y += c.ball.vy; c.ball.vy += H * 0.0005; const r = W * 0.022 * Math.max(0.3, 1 - since / 1600);
+        g = P.createRadialGradient(c.ball.x - r * 0.3, c.ball.y - r * 0.3, 0, c.ball.x, c.ball.y, r); g.addColorStop(0, '#77706a'); g.addColorStop(1, '#141210'); P.fillStyle = g; P.beginPath(); P.arc(c.ball.x, c.ball.y, r, 0, TAU); P.fill();
+        if (c.ball.x > W * 1.1 || since > 1600) c.ball = null; }
+      placeProps(ctx, P, a);
+      if (since < 220) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; puff(ctx, W * 0.62, H * 0.715, W * 0.3 * (1 - since / 220) + W * 0.05, 0.95, '255,220,140'); ctx.fillStyle = `rgba(255,240,200,${0.25 * (1 - since / 220)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+      for (const p of c.smoke) { p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy = p.vy * 0.96 - 0.04; p.r *= 1.03; p.life -= 0.012; puff(ctx, p.x, p.y, p.r, 0.5 * Math.max(0, p.life), '225,220,210'); }
+      c.smoke = c.smoke.filter((p) => p.life > 0);
+      shout(ctx, W, H, 'BUM!', since, '#ffd27a', 1100);
+      if (c.n) { ctx.fillStyle = '#fff6e0'; ctx.textAlign = 'right'; ctx.font = `700 ${Math.round(W * 0.032)}px Raleway, sans-serif`; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6; ctx.fillText(`Pirate ships turned away: ${c.n}`, W * 0.95, H * 0.07); ctx.shadowColor = 'transparent'; }
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'The Castle That Was a Refuge', 'The Other Island · Chapter 1 · Pico do Castelo');
+    }
+  };
+
+  /* ---------- The Other Island · 2 · a forest planted by hand ---------- */
+  function pine(x, px, base, h, k, seed) { // Aleppo-pine look: leaning trunk, flat cloud canopy; k = growth 0..1
+    if (k <= 0) return; const hh = h * k, lean = Math.sin(seed * 7) * 0.12;
+    x.save(); x.translate(px, base); x.rotate(lean);
+    const tg = x.createLinearGradient(-hh * 0.03, 0, hh * 0.03, 0); tg.addColorStop(0, '#3a2516'); tg.addColorStop(0.5, '#8a5c3a'); tg.addColorStop(1, '#2a1a0e');
+    x.fillStyle = tg; x.beginPath(); x.moveTo(-hh * 0.03, 0); x.quadraticCurveTo(hh * 0.03, -hh * 0.4, -hh * 0.012, -hh * 0.8); x.lineTo(hh * 0.012, -hh * 0.8); x.quadraticCurveTo(hh * 0.07, -hh * 0.4, hh * 0.035, 0); x.fill();
+    const blobs = [[0, -0.86, 0.3], [-0.2, -0.8, 0.22], [0.22, -0.78, 0.24], [-0.08, -0.98, 0.2], [0.12, -0.95, 0.18], [-0.32, -0.7, 0.14], [0.34, -0.68, 0.15]];
+    for (const [bx, by, br] of blobs) { const cx = bx * hh, cy = by * hh, r = br * hh * (0.6 + 0.4 * k);
+      const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.45, r * 0.05, cx, cy, r); g.addColorStop(0, '#7fa35c'); g.addColorStop(0.4, '#2f6236'); g.addColorStop(1, '#10281a');
+      x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r, r * 0.5, 0, 0, TAU); x.fill(); }
+    x.restore();
+  }
+  F['ps-forest'] = {
+    id: 'ps-forest', tracked: true, name: 'A forest planted by hand', chapter: 'ps-h2', needsMask: true,
+    hint: 'The peak was bare. Open your mouth to plant a pine behind you and watch the forest grow.',
+    draw(ctx, W, H, t, s) {
+      ambient(ctx, t, s);
+      const fo = s.forest || (s.forest = { trees: [], last: t });
+      const plant = () => { if (fo.trees.length < 16) { const n = fo.trees.length, u = ((n * 0.618) % 1); fo.trees.push({ u: 0.04 + u * 0.92, d: 0.35 + ((n * 0.37) % 1) * 0.65, born: t, seed: n + 1 }); } };
+      if (rising(s, 'plant', anyMouth(s), t, 500)) plant();
+      if (!fo.trees.length) plant();
+      const L = fxLayer('bg', W, H), order = [...fo.trees].sort((p, q) => p.d - q.d);
+      for (const tr of order) { const k = Math.min(1, (t - tr.born) / 2600), e = 1 - Math.pow(1 - k, 3);
+        L.globalAlpha = 0.55 + 0.45 * tr.d; pine(L, tr.u * W, H * (0.78 + tr.d * 0.24), H * (0.35 + tr.d * 0.5), e, tr.seed); }
+      L.globalAlpha = 1; cutPerson(L, s, W, H);
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = W * 0.02; ctx.drawImage(L.canvas, 0, 0); ctx.restore();
+      // the more trees, the greener and softer the light
+      const n = fo.trees.length; ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(${200 - n * 6},${190 + n * 3},110,${0.3})`; ctx.fillRect(0, 0, W, H); ctx.restore();
+      particles(ctx, W, H, s, { count: 14 + n, top: 0.1, green: 235 });
+      ctx.fillStyle = '#fff6e0'; ctx.textAlign = 'right'; ctx.font = `700 ${Math.round(W * 0.032)}px Raleway, sans-serif`; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6;
+      ctx.fillText(`Pines planted: ${n}${n >= 16 ? ' · a forest!' : ''}`, W * 0.95, H * 0.07); ctx.shadowColor = 'transparent';
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'A Forest Planted by Hand', 'The Other Island · Chapter 2 · Pico do Castelo');
+    }
+  };
+
+  /* ---------- The Other Island · 3 · basalt prisms ---------- */
+  function prism(x, px, base, w, h, tone) { // hexagonal column: three lit faces and a cap
+    const cols = [[58, 56, 54], [98, 94, 88], [140, 134, 124]], f = (c, k) => `rgb(${c.map((v) => Math.round(v * k * tone)).join(',')})`;
+    const xs = [px - w / 2, px - w * 0.18, px + w * 0.22, px + w / 2];
+    for (let i = 0; i < 3; i++) { const g = x.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, f(cols[i], 1.12)); g.addColorStop(1, f(cols[i], 0.6));
+      x.fillStyle = g; x.fillRect(xs[i], base - h, xs[i + 1] - xs[i] + 0.5, h); }
+    x.fillStyle = f([168, 160, 146], 1); x.beginPath(); x.moveTo(xs[0], base - h); x.lineTo(px - w * 0.3, base - h - w * 0.2); x.lineTo(px + w * 0.34, base - h - w * 0.2); x.lineTo(xs[3], base - h); x.lineTo(xs[2], base - h + w * 0.06); x.lineTo(xs[1], base - h + w * 0.06); x.fill();
+    x.strokeStyle = 'rgba(15,14,12,.45)'; x.lineWidth = 1.5; // cooling cracks
+    for (let y = base - h * 0.85; y < base; y += w * (0.9 + ((px * 13) % 7) / 10)) { x.beginPath(); x.moveTo(xs[0], y); x.lineTo(xs[1], y + w * 0.05); x.lineTo(xs[2], y - w * 0.03); x.lineTo(xs[3], y + w * 0.02); x.stroke(); }
+    x.fillStyle = 'rgba(190,150,60,.16)'; x.fillRect(xs[1], base - h * 0.55, (xs[2] - xs[1]) * 0.6, h * 0.16); // lichen
+  }
+  F['ps-prisms'] = {
+    id: 'ps-prisms', tracked: true, name: 'Basalt organ', chapter: 'ps-h3', needsMask: true,
+    hint: 'Basalt columns rise around you like organ pipes. Open your mouth and sing: the louder, the higher they grow.',
+    draw(ctx, W, H, t, s) {
+      ambient(ctx, t, s);
+      const o = s.organ || (s.organ = { k: 0.6 }), open = Math.max(0, ...(s.faces || []).map((f) => f.mouthOpen));
+      const target = 0.6 + Math.min(0.4, Math.max(0, open - 0.05) * 2.6); o.k += (target - o.k) * 0.08;
+      const L = fxLayer('bg', W, H), n = 17, cw = W / (n - 2);
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+        const u = i / (n - 1), edge = Math.abs(u - 0.5) * 2, prof = 0.25 + 0.75 * Math.pow(edge, 1.3);
+        const vib = open > 0.09 ? Math.sin(t / 40 + i * 1.7) * H * 0.004 : 0, jit = ((i * 37 + pass * 11) % 10) / 10;
+        const h = H * (pass ? 1.0 : 0.82) * prof * (o.k + jit * 0.1) + vib;
+        prism(L, (i - 0.5 + pass * 0.5) * cw, H * (pass ? 1.02 : 0.98), cw * (pass ? 1.08 : 0.95), h, pass ? 1 : 0.72);
+      }
+      cutPerson(L, s, W, H); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = W * 0.025; ctx.drawImage(L.canvas, 0, 0); ctx.restore();
+      lightWrap(ctx, L.canvas, s, W, H);
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,210,150,.26)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      if (open > 0.09) { ctx.save(); ctx.strokeStyle = 'rgba(255,240,210,.5)'; ctx.lineWidth = 3; // sound rings from the singer
+        for (const f of s.faces) if (f.mouthOpen > 0.09) for (let r = 0; r < 3; r++) { const rr = ((t / 600 + r / 3) % 1); ctx.globalAlpha = 1 - rr; ctx.beginPath(); ctx.arc(f.mouth.x, f.mouth.y, f.w * (0.3 + rr * 1.4), 0, TAU); ctx.stroke(); }
+        ctx.restore(); }
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'Basalt Prisms', 'The Other Island · Chapter 3 · Pico Branco');
+    }
+  };
+
+  /* ---------- The Other Island · 4 · the original bolo do caco ---------- */
+  function windmill(x, px, py, sz, rot) { // Porto Santo mill: stone base, wooden body, triangular cloth sails
+    let g = x.createLinearGradient(px - sz, 0, px + sz, 0); g.addColorStop(0, '#8e8676'); g.addColorStop(0.5, '#d8d0bc'); g.addColorStop(1, '#6e675a');
+    x.fillStyle = g; x.beginPath(); x.moveTo(px - sz * 0.75, py + sz * 1.7); x.lineTo(px - sz * 0.6, py + sz * 0.9); x.lineTo(px + sz * 0.6, py + sz * 0.9); x.lineTo(px + sz * 0.75, py + sz * 1.7); x.fill();
+    g = x.createLinearGradient(px - sz, 0, px + sz, 0); g.addColorStop(0, '#4a3220'); g.addColorStop(0.5, '#9a7248'); g.addColorStop(1, '#3a2616');
+    x.fillStyle = g; x.beginPath(); x.moveTo(px - sz * 0.55, py + sz * 0.9); x.lineTo(px - sz * 0.42, py - sz * 0.25); x.lineTo(px, py - sz * 0.7); x.lineTo(px + sz * 0.42, py - sz * 0.25); x.lineTo(px + sz * 0.55, py + sz * 0.9); x.fill();
+    x.save(); x.translate(px, py); x.rotate(rot);
+    for (let i = 0; i < 6; i++) { x.rotate(TAU / 6); x.strokeStyle = '#3a2616'; x.lineWidth = sz * 0.05; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -sz * 1.5); x.stroke();
+      const sg = x.createLinearGradient(0, 0, sz * 0.5, 0); sg.addColorStop(0, '#fffaf0'); sg.addColorStop(1, '#d9cfbb'); x.fillStyle = sg; x.beginPath(); x.moveTo(0, -sz * 1.45); x.lineTo(sz * 0.55, -sz * 0.55); x.lineTo(0, -sz * 0.3); x.fill(); }
+    x.fillStyle = '#2a1a0e'; x.beginPath(); x.arc(0, 0, sz * 0.1, 0, TAU); x.fill(); x.restore();
+  }
+  F['ps-caco'] = {
+    id: 'ps-caco', tracked: true, name: 'The original bolo do caco', chapter: 'ps-h4', draggable: true, lamp: true,
+    hint: 'Drag the warm bolo do caco to your mouth and open wide to take a bite. Five bites and it is gone!',
+    draw(ctx, W, H, t, s) {
+      const a = ambient(ctx, t, s), b = s.caco || (s.caco = { bites: 0, at: -1e9, crumbs: [], done: -1e9, rot: 0 });
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,205,130,.34)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      vignette(ctx, W, H, 'rgba(45,28,8,.5)');
+      const P = fxLayer('props', W, H);
+      b.rot += 0.012 + ((s.face ? Math.abs(s.face.angle) : 0) * 0.08);
+      windmill(P, W * 0.14, H * 0.2, W * 0.07, b.rot);
+      const gp = s.lamp || (s.lamp = { x: 0.76, y: 0.78 }), bx = gp.x * W, by = gp.y * H, r = W * 0.15 * s.scale, f = s.face;
+      const near = !!f && Math.hypot(bx - f.mouth.x, by - f.mouth.y) < r * 1.15;
+      if (rising(s, 'bite', near && f.mouthOpen > 0.09, t, 550) && t - b.done > 1500) {
+        b.bites++; b.at = t;
+        for (let i = 0; i < 16; i++) b.crumbs.push({ x: f.mouth.x, y: f.mouth.y, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 4, r: r * (0.015 + Math.random() * 0.03), life: 1 });
+        if (b.bites >= 5) { b.done = t; }
+      }
+      if (b.bites >= 5 && t - b.done > 1500) { b.bites = 0; }
+      if (b.bites < 5) {
+        const B = fxLayer('bread', W, H), th = r * 0.3;
+        let g = B.createLinearGradient(0, by, 0, by + th * 1.4); g.addColorStop(0, '#e9d3a6'); g.addColorStop(1, '#a9834e');
+        B.fillStyle = g; B.beginPath(); B.ellipse(bx, by + th, r, r * 0.42, 0, 0, TAU); B.fill(); B.fillRect(bx - r, by, r * 2, th); // side
+        g = B.createRadialGradient(bx - r * 0.2, by - r * 0.1, r * 0.1, bx, by, r); g.addColorStop(0, '#f1dcae'); g.addColorStop(0.55, '#d9a860'); g.addColorStop(0.85, '#a96a2c'); g.addColorStop(1, '#7a4418');
+        B.fillStyle = g; B.beginPath(); B.ellipse(bx, by, r, r * 0.42, 0, 0, TAU); B.fill(); // toasted top
+        for (let i = 0; i < 26; i++) { const an = i * 2.4, rr = r * (0.15 + ((i * 53) % 70) / 100); B.fillStyle = i % 3 ? 'rgba(90,45,12,.28)' : 'rgba(255,250,235,.55)'; B.beginPath(); B.ellipse(bx + Math.cos(an) * rr, by + Math.sin(an) * rr * 0.42, r * 0.06, r * 0.025, an, 0, TAU); B.fill(); }
+        g = B.createRadialGradient(bx, by, 0, bx, by, r * 0.5); g.addColorStop(0, 'rgba(255,236,150,.85)'); g.addColorStop(1, 'rgba(255,236,150,0)'); B.fillStyle = g; B.beginPath(); B.ellipse(bx + r * 0.05, by, r * 0.5, r * 0.2, 0, 0, TAU); B.fill(); // garlic butter
+        B.fillStyle = '#3f7a2a'; for (let i = 0; i < 14; i++) { const an = i * 1.9, rr = r * 0.4 * ((i * 31) % 10) / 10; B.fillRect(bx + Math.cos(an) * rr, by + Math.sin(an) * rr * 0.4, r * 0.03, r * 0.012); }
+        B.globalCompositeOperation = 'destination-out'; // bites, from the side nearest the mouth round the edge
+        for (let i = 0; i < b.bites; i++) { const an = -Math.PI / 2 - 0.9 + i * 0.75; for (let j = -1; j <= 1; j++) { B.beginPath(); B.arc(bx + Math.cos(an + j * 0.16) * r * 0.95, by + Math.sin(an + j * 0.16) * r * 0.4 + th * 0.4, r * 0.3, 0, TAU); B.fill(); } }
+        P.drawImage(B.canvas, 0, 0);
+        for (let i = 0; i < 3; i++) puff(P, bx + (i - 1) * r * 0.35 + Math.sin(t / 500 + i) * r * 0.1, by - r * (0.5 + ((t / 1400 + i / 3) % 1) * 0.9), r * 0.22, 0.16 * (1 - ((t / 1400 + i / 3) % 1))); // warmth
+      }
+      for (const c of b.crumbs) { c.x += c.vx; c.y += c.vy; c.vy += 0.4; c.life -= 0.02; P.fillStyle = `rgba(214,170,100,${Math.max(0, c.life)})`; P.beginPath(); P.arc(c.x, c.y, c.r, 0, TAU); P.fill(); }
+      b.crumbs = b.crumbs.filter((c) => c.life > 0);
+      placeProps(ctx, P, a);
+      shout(ctx, W, H, b.bites >= 5 ? 'Bom apetite!' : 'Nham!', b.bites >= 5 ? t - b.done : t - b.at, '#ffe2a0', b.bites >= 5 ? 1500 : 700);
+      grain(ctx, W, H);
+      caption(ctx, W, H, 'The Original Bolo do Caco', 'The Other Island · Chapter 4 · Porto Santo');
     }
   };
 
