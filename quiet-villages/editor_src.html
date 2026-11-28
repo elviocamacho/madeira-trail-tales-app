@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vilas calmas · Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool for a small team, calm and exact.
+   IDEA: the field notebook of a trail mentor, with the island's map pinned on top.
+   PICTURE: the island drawn from the coast, one dot per village, coloured by how quiet it is.
+   COLOUR and TYPE: basalt ink, Atlantic blue field, strelitzia orange for the selected village; Young Serif + Raleway (the project's fonts).
+   LAYOUT: map band on top; list left, form right; export and hand-off to Amanda at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#1d2124,#ecebe6);--mute:light-dark(#5b6268,#a2a8ad);--line:light-dark(#dcdad3,#30353a);--sea:light-dark(#0e5a8a,#0b3550);--land:light-dark(#e9e4d6,#2a2f2a);--acc:#f26a21;--c1:#e0a43a;--c2:#6aa84f;--c3:light-dark(#1f6b45,#59c08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Raleway,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--sea);color:#f4f1ea;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:center}
+.top p{margin:8px 0 0;color:#d6e3ec;max-width:46ch}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:14px}.stats b{display:block;font:28px "Young Serif",serif;color:#fff}
+.map{position:relative}.map svg{width:100%;height:auto;display:block;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#d6e3ec;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hint{font-size:13px;color:#d6e3ec}
+.work{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto}
+.work.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}code{overflow-wrap:anywhere}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;margin-top:10px}
+.item{all:unset;box-sizing:border-box;display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:8px;cursor:pointer;min-height:44px}
+.item:hover{background:light-dark(#f0eee8,#24282c)}.item.on{background:light-dark(#fde8dc,#3a2a20);outline:2px solid var(--acc)}
+.item:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.item small{display:block;color:var(--mute);font-size:13px}.dot{width:12px;height:12px;border-radius:50%}
+button,.btn{font:600 15px Raleway,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.warn{color:#c0392b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:16px Raleway,sans-serif;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+fieldset{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}legend{font:18px "Young Serif",serif;padding-right:8px}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.msg{font-size:14px;margin-top:10px;min-height:1.5em}.msg.bad{color:#c0392b}.msg.ok{color:var(--c3)}
+.calm{display:flex;gap:8px;flex-wrap:wrap}.calm label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0;color:var(--ink);font-weight:400;min-height:44px;cursor:pointer}.calm input{width:auto}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:320px;overflow:auto;font-size:13px;white-space:pre}
+.steps{padding-left:20px}.steps li{margin-bottom:10px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px}.modal.on{display:grid}.modal .panel{max-width:420px}
+.muted{color:var(--mute);font-size:14px}
+@media(max-width:860px){.top{grid-template-columns:1fr}.work,.work.two{grid-template-columns:1fr}.list{max-height:none}}
+@media(max-width:600px){.pair{grid-template-columns:1fr}.hl{grid-template-columns:1fr 44px}.hl input:nth-child(2){grid-column:1}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.6s ease-out infinite}@keyframes p{0%{r:7;opacity:.9}100%{r:16;opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>Vilas calmas da Madeira</h1>
+    <p>Freguesias pouco massificadas para onde a Madeira Trail Tales pode encaminhar caminhantes (cartão C08). Edite, crie e exporte o ficheiro <code>data/villages.js</code> para a app da equipa.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="map">
+    <svg id="map" viewBox="0 0 600 300" role="img" aria-label="Mapa esquemático da Madeira e do Porto Santo com as vilas"></svg>
+    <div class="legend"><span><i style="background:var(--c3)"></i>muito calma</span><span><i style="background:var(--c2)"></i>calma quase sempre</span><span><i style="background:var(--c1)"></i>cheia nas horas de ponta</span></div>
+    <div class="hint">Contorno esquemático. Clique no mapa para pôr a vila aberta nesse ponto (fica como estimativa).</div>
+  </div>
+</header>
+
+<main class="band">
+ <div class="work">
+  <aside class="panel">
+    <div class="row"><button class="pri" id="new">+ Nova vila</button></div>
+    <input id="q" type="search" placeholder="Procurar vila, concelho…" aria-label="Procurar" style="margin-top:10px">
+    <div class="list" id="list"></div>
+  </aside>
+
+  <section class="panel">
+    <form id="f" autocomplete="off">
+      <div class="row" style="justify-content:space-between"><h2 id="ftitle">Vila</h2>
+        <div class="row"><a class="btn" id="gmaps" href="#" target="_blank" rel="noopener">Ver no Google Maps</a><button type="button" id="dup">Duplicar</button><button type="button" class="warn" id="del">Apagar</button></div></div>
+      <div class="grid">
+        <div><label for="name">Nome</label><input id="name" required></div>
+        <div><label for="id">ID (sem espaços)</label><input id="id" required pattern="[a-z0-9-]+"></div>
+        <div><label for="municipality">Concelho</label><input id="municipality"></div>
+        <div><label for="island">Ilha</label><select id="island"><option>Madeira</option><option>Porto Santo</option></select></div>
+        <div><label for="lat">Latitude</label><input id="lat" type="number" step="0.0001"></div>
+        <div><label for="lon">Longitude</label><input id="lon" type="number" step="0.0001"></div>
+        <div><label for="coords">Coordenadas</label><select id="coords"><option value="estimate">estimativa</option><option value="source">de fonte publicada</option></select></div>
+        <div><label for="type">Tipo</label><select id="type"></select></div>
+        <div><label for="pack">Trilho da equipa</label><select id="pack"><option value="">nenhum</option><option value="larano">Da Falésia ao Copo (Larano)</option><option value="laurel">Louro e Lava (PR 22)</option><option value="ps">A Outra Ilha (Porto Santo)</option><option value="janela">Pela Janela (PR 15)</option></select></div>
+        <div><label for="status">Estado</label><select id="status"><option value="draft">rascunho</option><option value="checked">verificado</option></select></div>
+      </div>
+      <fieldset><legend>Quão calma</legend>
+        <div class="calm" id="calm">
+          <label><input type="radio" name="calm" value="3"> 3 · muito calma</label>
+          <label><input type="radio" name="calm" value="2"> 2 · calma quase sempre</label>
+          <label><input type="radio" name="calm" value="1"> 1 · cheia nas horas de ponta</label>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div><label for="popv">População</label><input id="popv" type="number" min="0"></div>
+          <div><label for="popy">Ano</label><input id="popy" type="number" min="1900" max="2100"></div>
+          <div><label for="popn">Nota (fonte)</label><input id="popn"></div>
+        </div>
+      </fieldset>
+      <fieldset><legend>Textos (EN · PT)</legend><div id="texts"></div></fieldset>
+      <fieldset><legend>Destaques</legend><div id="hls"></div><button type="button" id="addhl">+ Destaque</button></fieldset>
+      <fieldset><legend>Fontes</legend><label for="sources">Uma ligação por linha</label><textarea id="sources"></textarea></fieldset>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </section>
+ </div>
+</main>
+
+<section class="band" style="max-width:1240px;margin:0 auto">
+  <div class="work two">
+    <div class="panel">
+      <h2>Exportar</h2>
+      <div class="row"><select id="fmt" style="width:auto"><option value="js">data/villages.js (app)</option><option value="json">villages.json</option></select>
+        <button class="pri" id="save" hidden>Descarregar</button><button id="copy">Copiar</button></div>
+      <pre id="out"></pre>
+      <div class="row"><label for="imp" class="btn" style="margin:0;font-size:15px;color:var(--ink)">Importar JSON…</label><input id="imp" type="file" accept=".json,.js,application/json,text/javascript" hidden><button class="warn" id="reset">Repor lista original</button></div>
+      <p class="muted">As alterações ficam guardadas neste navegador. Exporte antes de mudar de computador.</p>
+    </div>
+    <div class="panel">
+      <h2>Enviar para a Amanda</h2>
+      <div class="grid"><div><label for="repo">Repositório</label><input id="repo" value="amandatobin/madeira-trail-tales"></div><div><label for="branch">Branch</label><input id="branch" value="quiet-villages"></div></div>
+      <ol class="steps">
+        <li>Descarregue (ou copie) <b>data/villages.js</b> ao lado.</li>
+        <li>Abra o carregamento no GitHub, já na pasta <code>data</code>: <a id="gh" href="#" target="_blank" rel="noopener">abrir upload</a>. Se o branch ainda não existir, escolha <i>Create a new branch</i> ao gravar.</li>
+        <li>Na app, junte <code>&lt;script src="data/villages.js"&gt;</code> ao <code>index.html</code>, antes de <code>app.js</code>.</li>
+        <li>Envie-lhe a mensagem abaixo.</li>
+      </ol>
+      <pre id="note" style="white-space:pre-wrap"></pre>
+      <div class="row"><button id="copynote">Copiar mensagem</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal"><div class="panel"><p id="mtext"></p><div class="row"><button class="warn" id="myes">Sim</button><button id="mno">Cancelar</button></div></div></div>
+
+<script id="seed" type="application/json">__DATA__</script>
+<script>
+{
+const HEADER = __HEADER__;
+const SEED = JSON.parse(document.getElementById('seed').textContent);
+const KEY = 'mtt-villages-v1';
+const TYPES = ['coast','fishing','valley','mountain','cliff','farming','fajã','garden','heritage'];
+const TEXTS = [['summary','Resumo'],['instead','Em vez de (sítio cheio)'],['taste','Provar'],['quietTip','Quando ir'],['access','Acesso'],['care','Cuidados']];
+const COL = {1:'var(--c1)',2:'var(--c2)',3:'var(--c3)'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let data, cur = 0, downloads = null;
+try { data = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
+if (!Array.isArray(data) || !data.length) data = clone(SEED);
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(data)) } catch (e) {} };
+
+$('type').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
+$('texts').innerHTML = TEXTS.map(([k, l]) => `<div class="pair"><div><label for="${k}_en">${l} · EN</label><textarea id="${k}_en" data-k="${k}" data-l="en"></textarea></div><div><label for="${k}_pt">${l} · PT</label><textarea id="${k}_pt" data-k="${k}" data-l="pt"></textarea></div></div>`).join('');
+
+/* --- map: equirectangular, schematic coastline --- */
+const MAD = [[-17.265,32.81],[-17.21,32.85],[-17.17,32.868],[-17.11,32.832],[-17.04,32.812],[-16.99,32.832],[-16.90,32.838],[-16.88,32.812],[-16.85,32.795],[-16.82,32.778],[-16.74,32.762],[-16.66,32.745],[-16.70,32.738],[-16.74,32.735],[-16.765,32.715],[-16.79,32.69],[-16.84,32.645],[-16.91,32.643],[-16.97,32.644],[-17.00,32.655],[-17.065,32.67],[-17.10,32.68],[-17.175,32.718],[-17.21,32.735],[-17.235,32.755]];
+const PS = [[-16.40,33.02],[-16.37,33.03],[-16.30,33.055],[-16.28,33.09],[-16.32,33.10],[-16.36,33.08],[-16.39,33.05]];
+const C = Math.cos(32.75 * Math.PI / 180);
+const pm = ([lo, la]) => [20 + (lo + 17.29) * C * 1009, 20 + (32.89 - la) * 1009];
+const pp = ([lo, la]) => [470 + (lo + 16.43) * C * 600, 18 + (33.12 - la) * 600];
+const inPS = v => v.island === 'Porto Santo' || v.lat > 32.95;
+const proj = v => (inPS(v) ? pp : pm)([v.lon, v.lat]);
+const poly = (pts, f) => pts.map(p => f(p).map(n => n.toFixed(1)).join(',')).join(' ');
+function drawMap() {
+  const dots = data.map((v, i) => { if (!isFinite(v.lat) || !isFinite(v.lon)) return ''; const [x, y] = proj(v);
+    return `${i === cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="7" fill="none" stroke="#f26a21" stroke-width="2"/>` : ''}<circle data-i="${i}" cx="${x}" cy="${y}" r="${i === cur ? 7 : 5.5}" fill="${i === cur ? '#f26a21' : COL[v.calm] || '#999'}" stroke="#fff" stroke-width="1.5" style="cursor:pointer"><title>${esc(v.name)}</title></circle>` }).join('');
+  $('map').innerHTML = `<rect x="455" y="6" width="140" height="100" rx="8" fill="none" stroke="rgb(255 255 255/.35)" stroke-dasharray="4 4"/><text x="462" y="100" font-size="11" fill="#d6e3ec">Porto Santo</text>
+    <polygon points="${poly(MAD, pm)}" fill="var(--land)" stroke="rgb(255 255 255/.6)" stroke-width="1.5" stroke-linejoin="round"/>
+    <polygon points="${poly(PS, pp)}" fill="var(--land)" stroke="rgb(255 255 255/.6)" stroke-width="1.5" stroke-linejoin="round"/>${dots}`;
+}
+$('map').addEventListener('click', e => {
+  const t = e.target.closest('[data-i]'); if (t) { select(+t.dataset.i); return }
+  const m = $('map').getScreenCTM(); if (!m) return;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), v = data[cur];
+  const ps = p.x > 455 && p.y < 106;
+  v.lon = +(ps ? (p.x - 470) / (C * 600) - 16.43 : (p.x - 20) / (C * 1009) - 17.29).toFixed(4);
+  v.lat = +(ps ? 33.12 - (p.y - 18) / 600 : 32.89 - (p.y - 20) / 1009).toFixed(4);
+  v.island = ps ? 'Porto Santo' : 'Madeira'; v.coords = 'estimate'; changed(); fill();
+});
+
+/* --- list and form --- */
+function drawList() {
+  const q = $('q').value.trim().toLowerCase();
+  $('list').innerHTML = data.map((v, i) => ({v, i})).filter(({v}) => !q || (v.name + ' ' + v.municipality + ' ' + v.island).toLowerCase().includes(q))
+    .map(({v, i}) => `<button class="item${i === cur ? ' on' : ''}" data-i="${i}"><span class="dot" style="background:${COL[v.calm] || '#999'}"></span><span>${esc(v.name || '(sem nome)')}<small>${esc(v.municipality)} · ${v.status === 'checked' ? 'verificado' : 'rascunho'}</small></span></button>`).join('') || '<p class="muted">Nenhuma vila encontrada.</p>';
+  const by = n => data.filter(v => +v.calm === n).length;
+  $('stats').innerHTML = `<span><b>${data.length}</b>vilas</span><span><b>${by(3)}</b>muito calmas</span><span><b>${data.filter(v => v.pack).length}</b>ligadas aos 4 trilhos</span><span><b>${data.filter(v => v.status === 'checked').length}</b>verificadas</span>`;
+}
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i) });
+$('q').addEventListener('input', drawList);
+function select(i) { cur = i; fill(); drawList(); drawMap() }
+function fill() {
+  const v = data[cur]; $('ftitle').textContent = v.name || 'Nova vila';
+  for (const k of ['name','id','municipality','island','lat','lon','coords','type','status']) $(k).value = v[k] ?? '';
+  $('pack').value = v.pack || '';
+  document.querySelectorAll('[name=calm]').forEach(r => r.checked = +r.value === +v.calm);
+  $('popv').value = v.population?.value ?? ''; $('popy').value = v.population?.year ?? ''; $('popn').value = v.population?.note ?? '';
+  document.querySelectorAll('#texts textarea').forEach(t => t.value = v[t.dataset.k]?.[t.dataset.l] ?? '');
+  $('sources').value = (v.sources || []).join('\n');
+  drawHl(); $('gmaps').href = `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lon}`; check(); drawOut();
+}
+function drawHl() {
+  $('hls').innerHTML = (data[cur].highlights || []).map((h, i) => `<div class="hl"><input aria-label="Destaque ${i + 1} EN" placeholder="EN" data-h="${i}" data-l="en" value="${esc(h.en)}"><input aria-label="Destaque ${i + 1} PT" placeholder="PT" data-h="${i}" data-l="pt" value="${esc(h.pt)}"><button type="button" aria-label="Remover destaque" data-rm="${i}">×</button></div>`).join('');
+}
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+$('f').addEventListener('input', e => {
+  const t = e.target, v = data[cur];
+  if (t.dataset.h) v.highlights[+t.dataset.h][t.dataset.l] = t.value;
+  else if (t.dataset.k) { v[t.dataset.k] = v[t.dataset.k] || {en: '', pt: ''}; v[t.dataset.k][t.dataset.l] = t.value }
+  else if (t.name === 'calm') v.calm = +t.value;
+  else if (t.id === 'name') { const auto = !v.id || v.id === slug(v.name || ''); v.name = t.value; if (auto) { v.id = slug(t.value); $('id').value = v.id } $('ftitle').textContent = t.value || 'Nova vila' }
+  else if (t.id === 'lat' || t.id === 'lon') v[t.id] = t.value === '' ? null : +t.value;
+  else if (t.id === 'pack') v.pack = t.value || null;
+  else if (['popv','popy','popn'].includes(t.id)) { const val = $('popv').value, y = $('popy').value, n = $('popn').value.trim(); v.population = val === '' && !n ? null : {value: val === '' ? null : +val, year: y === '' ? null : +y, note: n} }
+  else if (t.id === 'sources') v.sources = t.value.split('\n').map(s => s.trim()).filter(Boolean);
+  else if (t.id) v[t.id] = t.value;
+  if (t.id === 'lat' || t.id === 'lon') $('gmaps').href = `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lon}`;
+  changed(true);
+});
+$('f').addEventListener('submit', e => e.preventDefault());
+$('hls').addEventListener('click', e => { const r = e.target.dataset.rm; if (r != null) { data[cur].highlights.splice(+r, 1); drawHl(); changed() } });
+$('addhl').addEventListener('click', () => { (data[cur].highlights = data[cur].highlights || []).push({en: '', pt: ''}); drawHl(); changed(); $('hls').lastElementChild.querySelector('input').focus() });
+function changed(keepForm) { store(); drawList(); drawMap(); check(); drawOut() }
+
+function problems(v) {
+  const p = [];
+  if (!v.name) p.push('falta o nome');
+  if (!/^[a-z0-9-]+$/.test(v.id || '')) p.push('ID só com letras minúsculas, números e hífenes');
+  if (data.filter(x => x.id === v.id).length > 1) p.push('ID repetido');
+  if (!isFinite(v.lat) || !isFinite(v.lon) || v.lat == null || v.lat < 32.3 || v.lat > 33.2 || v.lon < -17.4 || v.lon > -16.1) p.push('coordenadas fora do arquipélago');
+  if (![1, 2, 3].includes(+v.calm)) p.push('escolha quão calma é');
+  for (const [k, l] of TEXTS) for (const lg of ['en', 'pt']) if (!v[k]?.[lg]) p.push(`${l} ${lg.toUpperCase()} vazio`);
+  if (!(v.sources || []).length) p.push('sem fontes');
+  return p;
+}
+function check() {
+  const p = problems(data[cur]), m = $('msg');
+  m.className = 'msg ' + (p.length ? 'bad' : 'ok');
+  m.textContent = p.length ? 'A rever: ' + p.join(' · ') : 'Tudo preenchido. Gravado neste navegador.';
+}
+
+/* --- new / duplicate / delete / reset with an in-page dialog --- */
+const blank = () => ({id: '', name: '', municipality: '', island: 'Madeira', lat: 32.75, lon: -16.95, coords: 'estimate', population: null, calm: 3, type: 'coast', pack: null,
+  instead: {en: '', pt: ''}, summary: {en: '', pt: ''}, highlights: [{en: '', pt: ''}], taste: {en: '', pt: ''}, quietTip: {en: '', pt: ''}, access: {en: '', pt: ''}, care: {en: '', pt: ''}, sources: [], status: 'draft'});
+$('new').addEventListener('click', () => { data.push(blank()); $('q').value = ''; select(data.length - 1); store(); $('name').focus() });
+$('dup').addEventListener('click', () => { const c = clone(data[cur]); c.id += '-copia'; c.name += ' (cópia)'; c.status = 'draft'; data.splice(cur + 1, 0, c); store(); select(cur + 1) });
+let pending = null;
+const ask = (text, fn) => { $('mtext').textContent = text; pending = fn; $('modal').classList.add('on'); $('mno').focus() };
+$('mno').addEventListener('click', () => $('modal').classList.remove('on'));
+$('myes').addEventListener('click', () => { $('modal').classList.remove('on'); pending && pending() });
+$('del').addEventListener('click', () => ask(`Apagar "${data[cur].name || 'esta vila'}"?`, () => { data.splice(cur, 1); if (!data.length) data.push(blank()); store(); select(Math.max(0, cur - 1)) }));
+$('reset').addEventListener('click', () => ask('Repor a lista original? Perde as alterações feitas neste navegador.', () => { data = clone(SEED); store(); select(0) }));
+
+/* --- export --- */
+const asJS = () => HEADER + JSON.stringify(data, null, 2) + ';\n';
+const asJSON = () => JSON.stringify(data, null, 2) + '\n';
+function drawOut() {
+  $('out').textContent = $('fmt').value === 'js' ? asJS() : asJSON();
+  const repo = $('repo').value.trim(), br = $('branch').value.trim() || 'main';
+  $('gh').href = /^[\w.-]+\/[\w.-]+$/.test(repo) ? `https://github.com/${repo}/upload/${encodeURIComponent(br)}/data` : 'https://github.com';
+  const bad = data.filter(v => problems(v).length).length;
+  const note = `Hi Amanda! Here is data/villages.js for the app: ${data.length} quieter villages of Madeira and Porto Santo (card C08), each with EN/PT texts, coordinates, a calm level (1-3), the crowded place it relieves and its link to our four trails.\n\nTo use it: add <script src="data/villages.js"><\/script> to index.html before app.js; the list is in window.VILLAGES. Coordinates marked "estimate" are for planning only.${bad ? `\n\n${bad} entries still need a check (status: draft).` : ''}\n\nBranch: ${br}. Thanks! Élvio`;
+  $('note').textContent = note;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(note);
+}
+$('fmt').addEventListener('change', drawOut);
+$('repo').addEventListener('input', drawOut); $('branch').addEventListener('input', drawOut);
+const copy = async (text, btn) => { const o = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado' } catch (e) { btn.textContent = 'Selecione e copie à mão' } setTimeout(() => btn.textContent = o, 1800) };
+$('copy').addEventListener('click', e => copy($('out').textContent, e.currentTarget));
+$('copynote').addEventListener('click', e => copy($('note').textContent, e.currentTarget));
+$('save').addEventListener('click', async e => {
+  const js = $('fmt').value === 'js', btn = e.currentTarget;
+  try { await downloads.save({filename: js ? 'villages.js' : 'villages.json', data: js ? asJS() : asJSON()}); btn.textContent = 'Descarregado' }
+  catch (err) { btn.textContent = 'Não descarregou: use Copiar' }
+  setTimeout(() => btn.textContent = 'Descarregar', 2200);
+});
+$('imp').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const arr = JSON.parse((await f.text()).replace(/^[\s\S]*?window\.VILLAGES\s*=\s*/, '').replace(/;\s*$/, ''));
+    if (!Array.isArray(arr) || !arr.every(v => v && typeof v === 'object' && 'id' in v)) throw 0;
+    ask(`Substituir a lista por ${arr.length} vilas de "${f.name}"?`, () => { data = arr; store(); select(0) });
+  } catch (err) { $('msg').className = 'msg bad'; $('msg').textContent = 'Ficheiro inválido: escolha um villages.json ou villages.js exportado daqui.' }
+  e.target.value = '';
+});
+
+select(0);
+if (window.claude?.use) claude.use('downloads').then(d => { if (d) { downloads = d; $('save').hidden = false } }).catch(() => {});
+}
+</script>
+</body>
+</html>
