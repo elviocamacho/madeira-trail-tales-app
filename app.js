@@ -405,7 +405,7 @@ function route() {
     window.scrollTo(0, 0);
     if (view === 'trails') renderTrails();
     if (view === 'trail') renderTrail(arg);
-    if (view === 'places') renderPlaces();
+    if (view === 'places') renderPlaces(arg);
     if (view === 'album') renderAlbum();
     if (view === 'how') renderHow();
     if (view === 'social' && typeof renderSocial === 'function') renderSocial();   // community.js
@@ -608,34 +608,29 @@ function renderTrail(id) {
   if (storyLayout(trail)) initTrailDetailMap(trail);
 }
 
-/* ---------- Places: off-trail sites worth a visit, each with its own sticker ---------- */
-function renderPlaces() {
-  const items = TRAILS.flatMap(trail => placesOf(trail).map(s => ({ s, trail })));
-  const card = ({ s, trail }) => {
-    const c = s.info, owned = got(s.id);
-    const start = trail.stops[0];
-    const near = start ? fmtM(dist([s.lon, s.lat], [start.lon, start.lat])) : '';
-    const spots = s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('');
-    return `<article class="place">
-      <div class="place-sticker">${cromoHTML(s, trail)}</div>
-      <div class="info-card place-card">
-        <span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}${near ? ' · ' + t('places.away', { d: near }) : ''}</span>
-        <h3>${esc(EN(c.title))}</h3>
-        ${c.place ? `<p class="muted" style="margin-top:0">${esc(EN(c.place))}</p>` : ''}
-        <p>${esc(EN(c.story))}</p>
-        ${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}
-        ${c.source ? `<p class="muted" style="font-size:13px">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}
-        <ul>${spots}</ul>
-        <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:0"><b>${owned ? t('yoursTick') : (s.unlock === 'qr' ? t('sv.unlockQr') : t('sv.unlockGps', { r: s.radius }))}</b>
-          <a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></p>
-      </div>
-    </article>`;
-  };
-  $('#view-places').innerHTML = `<div class="wrap">
-    <div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1>
-      <p class="lead">${t('places.lead')}</p></div>
-    <section class="section" style="padding-top:0">${items.length ? items.map(card).join('') : `<p>${t('places.empty')}</p>`}</section>
-  </div>`;
+/* ---------- Place albums ---------- */
+const PLACE_ALBUMS = [
+  { id: 'sao-vicente', name: 'S\u00e3o Vicente', island: 'Madeira', stops: ['pr-22-h4', 'pr-22-h5'], description: { en: 'Discover the village, its volcanic caves and Madeira\'s flavours.', pt: 'Descubra a vila, as suas grutas vulc\u00e2nicas e os sabores da Madeira.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/St%20Vicente.jpg', author: 'Jongleur100', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:St_Vicente.jpg' } },
+  { id: 'vila-baleira', name: 'Vila Baleira', island: 'Porto Santo', stops: ['ps-q1'], description: { en: 'Discover the story of a navigator in the heart of Porto Santo.', pt: 'Descubra a hist\u00f3ria de um navegador no cora\u00e7\u00e3o do Porto Santo.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Porto%20Santo%20-%20vista%20geral.JPG', author: 'Bem bom', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Porto_Santo_-_vista_geral.JPG' } },
+  { id: 'camacha', name: 'Camacha', island: 'Porto Santo', stops: ['ps-q5'], description: { en: 'Discover the windmills and local flavours of Camacha.', pt: 'Descubra os moinhos e os sabores locais da Camacha.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Base%20de%20moinho%20de%20vento%2C%20Camacha%2C%20Porto%20Santo%20-%202021-10-11%20-%20DSC03143.jpg', author: 'Paulo SP', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Base_de_moinho_de_vento,_Camacha,_Porto_Santo_-_2021-10-11_-_DSC03143.jpg' } }
+];
+function renderPlaces(id) {
+  const el = $('#view-places');
+  const albums = PLACE_ALBUMS.map(place => ({ ...place, items: place.stops.map(stop => STOPS.get(stop)).filter(Boolean) }));
+  if (!id) {
+    el.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1><p class="lead">${t('places.lead')}</p></div><div class="trail-grid">${albums.map(place => {
+      const n = place.items.filter(({ s }) => got(s.id)).length;
+      return `<a class="trail-card" href="#/places/${place.id}"><span class="trail-card-art">${photoImg(place, place.photo)}</span><span class="trail-card-body"><h3>${esc(place.name)}</h3><span class="meta">${esc(place.island)} &middot; ${t('stickers', { n: place.items.length })}</span><span class="trail-card-foot"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${n}/${place.items.length}</span></span></a>`;
+    }).join('')}</div></div>`;
+    return;
+  }
+  const place = albums.find(x => x.id === id);
+  if (!place) { el.innerHTML = `<div class="wrap page-head"><h1>${t('places.empty')}</h1><a href="#/places">${t('places.open')}</a></div>`; return; }
+  const n = place.items.filter(({ s }) => got(s.id)).length;
+  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p><div class="progress-row"><span class="bar"><span style="width:${place.items.length ? n / place.items.length * 100 : 0}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div></div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap"><section class="section"><div class="story-grid">${place.items.map(({ s, trail }) => {
+    const c = s.info;
+    return `<div class="info-card story-card"><span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}</span><h3>${esc(EN(c.title))}</h3>${c.place ? `<p class="muted">${esc(EN(c.place))}</p>` : ''}<p>${esc(EN(c.story))}</p>${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}${c.source ? `<p class="muted">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}<ul>${s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('')}</ul><a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></div>`;
+  }).join('')}</div></section><section class="section pr15-sticker-section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div><div class="story-cromos pr15-stickers">${place.items.map(({ s, trail }) => cromoHTML(s, trail)).join('')}</div></section></div>`;
 }
 
 function renderAlbum() {
@@ -1007,7 +1002,7 @@ function saveCromo() {
 function rerenderCurrent() {
   const [name, arg] = hashParts();
   if (name === 'trail') renderTrail(arg);
-  if (name === 'places') renderPlaces();
+  if (name === 'places') renderPlaces(arg);
   if (name === 'album') renderAlbum();
   if (name === 'trails') renderTrails();
   if (name === 'how') renderHow();
