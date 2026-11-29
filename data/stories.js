@@ -78,26 +78,25 @@ window.STORIES = {
       pt: 'Sequência de pontos, não é um traçado. Substituir pelo GPX oficial do IFCN.'
     },
     pointsNote: {
-      en: 'Only the São Vicente caves position is confirmed. Every other point is a planning estimate from the trail briefing, not for navigation.',
-      pt: 'Só a posição das Grutas de São Vicente está confirmada. Todos os outros pontos são estimativas de planeamento do briefing do percurso, não servem para navegar.'
+      en: 'The first three points are provisional positions on the OpenStreetMap trail line, not verified stopping places. Only the São Vicente caves position is confirmed; the other village points are estimates.',
+      pt: 'Os três primeiros pontos são posições provisórias no traçado do OpenStreetMap, não locais de paragem verificados. Só a posição das Grutas de São Vicente está confirmada; os outros pontos na vila são estimativas.'
     },
     facts: [
-      { value: { en: '1.9 km', pt: '1,9 km' }, label: { en: 'PR 22 forest loop', pt: 'percurso circular do PR 22 na floresta' } },
-      { value: { en: '45 min', pt: '45 min' }, label: { en: 'walking time', pt: 'a pé' } },
-      { value: { en: '830–890 m', pt: '830–890 m' }, label: { en: 'altitude', pt: 'altitude' } },
-      { value: { en: 'Easy', pt: 'Fácil' }, label: { en: 'difficulty', pt: 'dificuldade' } }
+      { value: { en: 'Route', pt: 'Percurso' }, label: { en: '1.9 km circular route through the forest park', pt: 'Percurso circular de 1,9 km pelo parque florestal' } },
+      { value: { en: 'Duration', pt: 'Duração' }, label: { en: 'About 45 minutes on foot', pt: 'Cerca de 45 minutos a pé' } },
+      { value: { en: 'Difficulty', pt: 'Dificuldade' }, label: { en: 'Easy, according to Visit Madeira', pt: 'Fácil, segundo o Visit Madeira' } },
+      { value: { en: 'Altitude', pt: 'Altitude' }, label: { en: '830–890 m above sea level', pt: '830–890 m acima do nível do mar' } },
+      { value: { en: 'Accessibility', pt: 'Acessibilidade' }, label: { en: 'Not wheelchair accessible: forest track with short steep sections, which can become muddy.', pt: 'Não acessível a cadeiras de rodas: caminho florestal com troços íngremes curtos, que pode ficar lamacento.' } }
     ],
     safety: [
       { en: 'Protected forest (Natura 2000, UNESCO Laurissilva): never pick or cut laurel, never disturb wildlife.',
         pt: 'Floresta protegida (Natura 2000, Laurissilva da UNESCO): nunca apanhe nem corte louro e nunca perturbe os animais.' },
       { en: 'Fog and wet ground make roots and mud slippery on the loop.',
         pt: 'O nevoeiro e o chão molhado tornam as raízes e a lama escorregadias no percurso.' },
-      { en: 'São Vicente caves have been closed since March 2020: check the status before you go. Chapter 4 also unlocks at the chapel.',
-        pt: 'As Grutas de São Vicente estão fechadas desde março de 2020: confirme o estado antes de ir. O capítulo 4 também se desbloqueia na capela.' },
-      { en: 'PR trails have a per-person fee and booking: check the current rules with IFCN.',
-        pt: 'Os percursos PR têm uma taxa por pessoa e reserva: confirme as regras em vigor junto do IFCN.' },
-      { en: 'Every tasting has an alcohol-free option. Poncha is for passengers only, never the driver.',
-        pt: 'Todas as provas têm uma opção sem álcool. A poncha é só para os passageiros, nunca para quem conduz.' }
+      { en: 'Check the São Vicente caves opening status before you go. Chapter 4 also unlocks at the chapel.',
+        pt: 'Confirme o estado de abertura das Grutas de São Vicente antes de ir. O capítulo 4 também se desbloqueia na capela.' },
+      { en: 'Check current trail access and payment requirements with IFCN before visiting.',
+        pt: 'Confirme as condições de acesso e pagamento do percurso junto do IFCN antes da visita.' }
     ],
     sources: [
       { label: { en: 'Chão dos Louros — Trail Briefing (mentor’s briefing; source for all Laurel & Lava content)', pt: 'Chão dos Louros — Trail Briefing (briefing do mentor; fonte de todo o conteúdo de Louro & Lava)' }, url: null },
@@ -109,6 +108,7 @@ window.STORIES = {
     chapters: [
       {
         id: 'pr-22-h1', n: 1,
+        image: { src: 'img/chaos do lorus/The Plateau of Laures.jpeg' },
         title: { en: 'The Plateau of Laurels', pt: 'O Planalto dos Louros' },
         place: { en: 'Chão dos Louros forest park — start of PR 22', pt: 'Parque florestal do Chão dos Louros — início do PR 22' },
         story: {
@@ -127,12 +127,13 @@ window.STORIES = {
         },
         unlock: {
           type: 'gps', radiusM: 150,
-          points: [{ lat: 32.7610, lon: -17.0190, label: { en: 'Park entrance (PR 22 start)', pt: 'Entrada do parque (início do PR 22)' }, status: 'estimate' }]
+          points: [{ lat: 32.76032, lon: -17.01742, label: { en: 'Park entrance (PR 22 start)', pt: 'Entrada do parque (início do PR 22)' }, status: 'estimate' }]
         },
         tier: 'hidden', km: null, offTrail: false
       },
       {
         id: 'pr-22-h2', n: 2,
+        image: { src: 'img/chaos do lorus/Madeira Mahogany.jpeg' },
         title: { en: 'Madeira Mahogany', pt: 'Mogno da Madeira' },
         place: { en: 'The laurel loop, inner forest', pt: 'O percurso dos louros, interior da floresta' },
         story: {
@@ -151,12 +152,13 @@ window.STORIES = {
         },
         unlock: {
           type: 'gps', radiusM: 150,
-          points: [{ lat: 32.7625, lon: -17.0205, label: { en: 'Laurel loop', pt: 'Percurso dos louros' }, status: 'estimate' }]
+          points: [{ lat: 32.75864, lon: -17.01549, label: { en: 'Laurel loop', pt: 'Percurso dos louros' }, status: 'estimate' }]
         },
         tier: 'hidden', km: null, offTrail: false
       },
       {
         id: 'pr-22-h3', n: 3,
+        image: { src: 'img/chaos do lorus/Where the Pilgrims Rest.jpeg' },
         title: { en: 'Where the Pilgrims Rest', pt: 'Onde os Romeiros Descansam' },
         place: { en: 'Natural viewpoint over the São Vicente valley', pt: 'Miradouro natural sobre o vale de São Vicente' },
         story: {
@@ -175,12 +177,13 @@ window.STORIES = {
         },
         unlock: {
           type: 'gps', radiusM: 150,
-          points: [{ lat: 32.7650, lon: -17.0215, label: { en: 'Valley viewpoint', pt: 'Miradouro do vale' }, status: 'estimate' }]
+          points: [{ lat: 32.75776, lon: -17.01788, label: { en: 'Provisional point on the trail (viewpoint not verified)', pt: 'Ponto provisório no percurso (miradouro não verificado)' }, status: 'estimate' }]
         },
         tier: 'hidden', km: null, offTrail: false
       },
       {
         id: 'pr-22-h4', n: 4,
+        image: { src: 'img/chaos do lorus/890000Yerars of Lava.jpeg' },
         title: { en: '890,000 Years of Lava', pt: '890 000 Anos de Lava' },
         place: { en: 'São Vicente: caves and the chapel on the rock', pt: 'São Vicente: grutas e a capela sobre a rocha' },
         story: {
@@ -189,8 +192,8 @@ window.STORIES = {
         },
         source: { en: 'Visit Madeira, Wikipedia, Elucidário — Capela', pt: 'Visit Madeira, Wikipédia, Elucidário — Capela' },
         notice: {
-          en: 'Caves closed since March 2020. This chapter also unlocks at the chapel.',
-          pt: 'Grutas fechadas desde março de 2020. Este capítulo também se desbloqueia na capela.'
+          en: 'Check the caves opening status before visiting. This chapter also unlocks at the chapel.',
+          pt: 'Confirme o estado de abertura das grutas antes da visita. Este capítulo também se desbloqueia na capela.'
         },
         artifact: {
           name: { en: 'Basalt block, 1692', pt: 'Bloco de basalto, 1692' },
@@ -212,6 +215,7 @@ window.STORIES = {
       },
       {
         id: 'pr-22-h5', n: 5,
+        image: { src: 'img/chaos do lorus/The laurel table.jpeg' },
         title: { en: 'The Laurel Table', pt: 'A Mesa do Louro' },
         place: { en: 'São Vicente village', pt: 'Vila de São Vicente' },
         story: {

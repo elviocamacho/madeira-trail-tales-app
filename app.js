@@ -59,6 +59,7 @@ const EN = o => (o && typeof o === 'object' ? (o[LANG] || o.en) : o) || '';   //
     const trail = TRAILS.find(x => x.id === trailId);
     if (!trail || !story.chapters) continue;
     trail.storyInfo = story;
+    if (story.sourceUrl) trail.web = story.sourceUrl;
     trail.story = story.chapters.map(ch => {
       const u = ch.unlock || {};
       const qr = u.type === 'qr';
@@ -72,11 +73,18 @@ const EN = o => (o && typeof o === 'object' ? (o[LANG] || o.en) : o) || '';   //
 
 // Display name of a stop. Stops without a real name (auto = [key, arg]) follow the language.
 const stopName = s => (s.name || t('auto.' + s.auto?.[0], { arg: s.auto?.[1] }));
-const allStops = trail => trail.id === 'pr-15' ? (trail.story || []) : trail.stops.concat(trail.story || []);
+const storyLayout = trail => ['pr-15', 'pr-22', 'larano', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id);
+// Off-trail chapters (a village, a cave far from the path) live in the Places tab, not in the trail's own album.
+const isPlace = s => !!s.info?.offTrail;
+const everyStop = trail => storyLayout(trail) ? (trail.story || []) : trail.stops.concat(trail.story || []);
+const allStops = trail => storyLayout(trail) ? (trail.story || []).filter(s => !isPlace(s)) : everyStop(trail);
+const placesOf = trail => (trail.story || []).filter(isPlace);
 const bestTier = trail => allStops(trail).reduce((a, s) => (TIERS[s.tier].dots > TIERS[a].dots ? s.tier : a), allStops(trail)[0].tier);
 const STOPS = new Map();
-TRAILS.forEach(trail => allStops(trail).forEach(s => STOPS.set(s.id, { s, trail })));
-const TOTAL = STOPS.size;
+TRAILS.forEach(trail => everyStop(trail).forEach(s => STOPS.set(s.id, { s, trail })));
+// Keep previously collected PR 22 stop stickers and their points accessible in the album.
+TRAILS.filter(trail => ['pr-22', 'larano', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id)).forEach(trail => trail.stops.forEach(s => STOPS.set(s.id, { s, trail })));
+const TOTAL = TRAILS.reduce((sum, trail) => sum + allStops(trail).length, 0);
 const trailById = id => TRAILS.find(x => x.id === id);
 
 /* ---------- Album (saved on this device) ---------- */
@@ -162,7 +170,7 @@ function sketchSVG(trail, { w = 400, h = 300, pad = 34, numbers = true, bg = C.g
     const r = i * Math.max(w, h) / 11;
     contours += `<path d="M${cx - r} ${cy}C${cx - r} ${cy - r * .8} ${cx + r * .7} ${cy - r * .9} ${cx + r} ${cy - r * .1}S${cx + r * .2} ${cy + r * .9} ${cx - r * .3} ${cy + r * .7}S${cx - r} ${cy + r * .3} ${cx - r} ${cy}Z" fill="none" stroke="${C.ink}" stroke-opacity=".09" stroke-width="1.2"/>`;
   }
-  const stops = allStops(trail).filter(s => s.unlock !== 'qr' || trail.id === 'pr-15');
+  const stops = allStops(trail).filter(s => !s.info?.offTrail && !s.info?.outsideMappedSection && (s.unlock !== 'qr' || storyLayout(trail)));
   const marks = stops.map(s => {
     const [x, y] = X([s.lon, s.lat]);
     const on = got(s.id);
@@ -222,11 +230,29 @@ function geoTrails() {
 }
 function geoStops() {
   const f = [];
-  TRAILS.forEach(trail => allStops(trail).forEach(s => {
-    if (s.unlock === 'qr' && trail.id !== 'pr-15') return;
-    f.push({ type: 'Feature', properties: { id: s.id, name: stopName(s) + (s.unlock === 'qr' ? ' (' + t('sv.estimate') + ')' : ''), got: got(s.id), trail: trail.id }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } });
+  TRAILS.forEach(trail => everyStop(trail).forEach(s => {
+    if (s.unlock === 'qr' && !storyLayout(trail)) return;
+    f.push({ type: 'Feature', properties: { id: s.id, name: stopName(s) + (s.unlock === 'qr' ? ' (' + t('sv.estimate') + ')' : ''), got: got(s.id), trail: trail.id, place: isPlace(s) }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } });
   }));
   return { type: 'FeatureCollection', features: f };
+}
+
+const PIN = { trail: '#a8e6a1', place: '#1e78ff' };
+// Draws a teardrop pin (point down) on a canvas: 28x38 CSS px, drawn at 2x
+function pinImage(fill, dot) {
+  const W = 56, H = 76, r = 24, cx = W / 2, cy = r + 4;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const a = Math.acos(r / (H - 3 - cy));   // angle of the tangent points on the head circle, measured from straight down
+  g.beginPath();
+  g.moveTo(cx, H - 3);
+  g.arc(cx, cy, r, Math.PI / 2 + a, Math.PI / 2 - a + 2 * Math.PI, false);
+  g.closePath();
+  g.fillStyle = fill; g.fill();
+  g.lineWidth = 4; g.strokeStyle = C.ink; g.lineJoin = 'round'; g.stroke();
+  g.beginPath(); g.arc(cx, cy, 8, 0, 2 * Math.PI); g.fillStyle = dot; g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = C.ink; g.stroke();
+  return g.getImageData(0, 0, W, H);
 }
 
 async function initMap() {
@@ -269,11 +295,16 @@ async function initMap() {
       'circle-color': C.ink, 'circle-opacity': 0.08, 'circle-stroke-color': C.ink, 'circle-stroke-opacity': 0.25, 'circle-stroke-width': 1,
       // radius of RADIUS metres at Madeira's latitude
       'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 10, RADIUS * 1024 / 65826, 20, RADIUS * 1048576 / 65826] } });
-    map.addLayer({ id: 'stops', type: 'circle', source: 'stops', minzoom: 9.5, paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 2.5, 12, 5, 15, 8],
-      'circle-color': ['case', ['get', 'got'], C.ink, C.cream],
-      'circle-stroke-color': ['case', ['get', 'got'], C.cream, C.ink],
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9.5, 1.2, 13, 2.2] } });
+    // Inverted teardrop pins: fluorescent green = trail stickers, blue = village/place stickers.
+    // The centre dot is cream until the sticker is collected, then dark.
+    for (const [kind, fill] of [['trail', PIN.trail], ['place', PIN.place]]) {
+      for (const done of [false, true]) map.addImage(`pin-${kind}-${done ? 'got' : 'new'}`, pinImage(fill, done ? C.ink : C.cream), { pixelRatio: 2 });
+    }
+    map.addLayer({ id: 'stops', type: 'symbol', source: 'stops', minzoom: 9.5, layout: {
+      'icon-image': ['concat', 'pin-', ['case', ['get', 'place'], 'place', 'trail'], '-', ['case', ['get', 'got'], 'got', 'new']],
+      'icon-anchor': 'bottom',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 9.5, 0.5, 12, 0.75, 15, 1],
+      'icon-allow-overlap': true, 'icon-ignore-placement': true } });
     map.addLayer({ id: 'trail-labels', type: 'symbol', source: 'trails', minzoom: 11, layout: {
       'symbol-placement': 'line', 'text-field': ['get', 'ref'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'symbol-spacing': 320 },
       paint: { 'text-color': C.ink, 'text-halo-color': C.cream, 'text-halo-width': 2.2 } });
@@ -350,8 +381,8 @@ function restNotice() {
 }
 
 /* ---------- Views ---------- */
-const views = ['map', 'trails', 'trail', 'album', 'how', 'social', 'points'];
-let filter = 'recommended', query = '';
+const views = ['map', 'trails', 'trail', 'places', 'album', 'how', 'social', 'points'];
+let filter = 'recommended', query = '', placeFilter = 'all';
 const hashParts = () => location.hash.replace(/^#\/?/, '').split('/');
 
 function route() {
@@ -374,6 +405,7 @@ function route() {
     window.scrollTo(0, 0);
     if (view === 'trails') renderTrails();
     if (view === 'trail') renderTrail(arg);
+    if (view === 'places') renderPlaces(arg);
     if (view === 'album') renderAlbum();
     if (view === 'how') renderHow();
     if (view === 'social' && typeof renderSocial === 'function') renderSocial();   // community.js
@@ -469,13 +501,13 @@ function storyHTML(trail) {
     <div class="info-card story-card"><span class="eyebrow">${t('story.eyebrow')} · ${esc(EN(st.character))}</span>
       <h2>${esc(EN(st.title))}</h2>${p(st.summary)}${p(st.intro)}${p(st.connection)}${p(st.evidence, 'class="muted" style="font-size:13px"')}</div>
     <div class="story-grid">
-      ${st.facts?.length ? card(t('sv.facts'), list(trail.id === 'pr-15' ? [...st.facts, { value: { en: 'Accessibility', pt: 'Acessibilidade' }, label: { en: 'Not wheelchair accessible; the trail descends about 400 m.', pt: 'N\u00e3o acess\u00edvel a cadeiras de rodas; o percurso desce cerca de 400 m.' } }] : st.facts, f => `<li><b>${esc(EN(f.value))}</b><span>${esc(EN(f.label))}</span></li>`)) : ''}
-      ${trail.id !== 'pr-15' && st.whyAlternative ? card(t('sv.why'), p(st.whyAlternative)) : ''}
+      ${st.facts?.length ? card(t('sv.facts'), list(trail.id === 'pr-15' ? [...st.facts, { value: { en: 'Accessibility', pt: 'Acessibilidade' }, label: { en: 'Not wheelchair accessible; the trail descends about 400 m.', pt: 'N\u00e3o acess\u00edvel a cadeiras de rodas; o percurso desce cerca de 400 m.' } }] : st.facts, f => `<li><b>${esc(EN(f.value))}</b><span>${esc(EN(f.label))}</span></li>`) + (trail.id === 'pr-22' ? `<p class="muted" style="font-size:13px"><a href="https://yowjourney.com/places/chao-dos-louros-trail-pr22" target="_blank" rel="noopener">${esc(EN({ en: 'Accessibility source', pt: 'Fonte sobre acessibilidade' }))}</a></p>` : '')) : ''}
+      ${!storyLayout(trail) && st.whyAlternative ? card(t('sv.why'), p(st.whyAlternative)) : ''}
       ${st.safety?.length ? card(t('sv.safety'), list(st.safety, x => `<li><span>${esc(EN(x))}</span></li>`)) : ''}
-      ${trail.id !== 'pr-15' && st.sources?.length ? card(t('sv.sources'), list(st.sources, x => `<li><span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(EN(x.label))}</a>` : esc(EN(x.label))}</span></li>`)) : ''}
+      ${!storyLayout(trail) && st.sources?.length ? card(t('sv.sources'), list(st.sources, x => `<li><span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(EN(x.label))}</a>` : esc(EN(x.label))}</span></li>`)) : ''}
     </div>
-    ${trail.id !== 'pr-15' ? p(st.pointsNote, 'class="muted" style="font-size:13px"') : ''}
-    ${trail.id !== 'pr-15' ? `<h2 style="margin:26px 0 14px">${t('sv.chapters')}</h2><div class="story-cromos story-stickers">${ch.map(s => cromoHTML(s, trail)).join('')}</div><div class="story-grid">${ch.map(chapter).join('')}</div>` : ''}
+    ${!storyLayout(trail) ? p(st.pointsNote, 'class="muted" style="font-size:13px"') : ''}
+    ${!storyLayout(trail) ? `<h2 style="margin:26px 0 14px">${t('sv.chapters')}</h2><div class="story-cromos story-stickers">${ch.map(s => cromoHTML(s, trail)).join('')}</div><div class="story-grid">${ch.map(chapter).join('')}</div>` : ''}
   </section>`;
 }
 
@@ -493,7 +525,7 @@ function initTrailDetailMap(trail) {
       detailMap.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: trail.lines } } });
       detailMap.addLayer({ id: 'route-outline', type: 'line', source: 'route', paint: { 'line-color': '#fff', 'line-width': 7 } });
       detailMap.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#164e3e', 'line-width': 4 } });
-      detailMap.addSource('sticker-points', { type: 'geojson', data: { type: 'FeatureCollection', features: allStops(trail).map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } });
+      detailMap.addSource('sticker-points', { type: 'geojson', data: { type: 'FeatureCollection', features: allStops(trail).filter(s => !s.info?.offTrail && !s.info?.outsideMappedSection).map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } });
       detailMap.addLayer({ id: 'sticker-points', type: 'circle', source: 'sticker-points', paint: { 'circle-radius': 7, 'circle-color': '#fff', 'circle-stroke-color': '#164e3e', 'circle-stroke-width': 3 } });
       detailMap.fitBounds(trailBounds(trail), { padding: 45, maxZoom: 15, duration: 0 });
     });
@@ -508,33 +540,34 @@ function renderTrail(id) {
   const stops = allStops(trail), n = gotCount(trail), done = complete(trail);
   const head = trail.stops[0], last = trail.stops[trail.stops.length - 1];
   const fromTo = trail.stops.length > 1 ? t('trail.fromTo', { a: esc(stopName(head)), b: esc(stopName(last)) }) : t('trail.loop', { a: esc(stopName(head)) });
-  const regular = trail.id === 'pr-15' ? [] : trail.stops, story = trail.story || [];
+  const regular = storyLayout(trail) ? [] : trail.stops, story = storyLayout(trail) ? allStops(trail) : (trail.story || []), places = placesOf(trail);
   el.innerHTML = `
   <div class="album-hero"><div class="wrap">
     <div class="crumbs"><a href="#/trails">${t('trail.crumbs')}</a> / ${esc(trail.island)} / ${esc(trail.ref)}</div>
     <div class="album-hero-grid">
       <div class="album-cover">
         <div class="album-cover-head">${badge(trail)}<div><span class="eyebrow">${t(trail.island === 'Porto Santo' ? 'trail.eyebrowPS' : 'trail.eyebrow')}</span><h1>${esc(trail.name)}</h1></div></div>
-        ${trail.id === 'pr-15' ? `<div class="trail-quick-facts"><div><span>${t('quick.distance')}</span><strong>${fmtKm(trail.km)}</strong></div><div><span>${t('quick.duration')}</span><strong>1 h 30 min</strong></div><div><span>${t('quick.difficulty')}</span><strong>${t('quick.moderate')}</strong></div></div><a class="quick-source" href="${esc(trail.web)}" target="_blank" rel="noopener">${t('quick.source')}</a>` : ''}
+        ${storyLayout(trail) ? `<div class="trail-quick-facts"><div><span>${t('quick.distance')}</span><strong>${fmtKm(trail.km)}</strong></div><div><span>${trail.id === 'larano' ? esc(EN({ en: 'Duration (full walk)', pt: 'Duração (percurso completo)' })) : t('quick.duration')}</span><strong>${trail.storyInfo?.quickDuration || (trail.id === 'larano' ? '4 h' : trail.id === 'pr-22' ? '45 min' : '1 h 30 min')}</strong></div><div><span>${t('quick.difficulty')}</span><strong>${t(trail.id === 'pr-22' || trail.id === 'ps-pr-2' ? 'quick.easy' : 'quick.moderate')}</strong></div></div><a class="quick-source" href="${esc(trail.web)}" target="_blank" rel="noopener">${t('quick.source')}</a>` : ''}
         <p class="meta">${fromTo} · ${fmtKm(trail.km)}${trail.kmSource === 'computed' ? t('trail.approx') : ''} · ${t('stickers', { n: stops.length })}</p>
-        ${trail.unclassified ? `<p class="meta">${t('trails.unclassified')} · ${t('larano.section')}</p><div class="notice"><span>${t('larano.warning')} <a href="https://cm-machico.pt/municipal/machico-informa/noticias/detalhe/11889-vereda-do-larano-atualmente-condicionada-devido-a-ocorrencia-de-varias-derrocadas-ao-longo-do-percurso" target="_blank" rel="noopener">${t('larano.warningLink')}</a></span></div><p>${t('larano.routeInfo')}</p>` : ''}
+        ${trail.unclassified ? `<p class="meta">${t('trails.unclassified')} · ${t('larano.section')}</p><div class="notice"><span>${t('larano.warningShort')} <a href="https://cm-machico.pt/municipal/machico-informa/noticias/detalhe/11889-vereda-do-larano-atualmente-condicionada-devido-a-ocorrencia-de-varias-derrocadas-ao-longo-do-percurso" target="_blank" rel="noopener">${t('larano.warningLink')}</a></span></div>` : ''}
         <div class="progress-row"><span class="bar"><span style="width:${(n / stops.length) * 100}%"></span></span>${t('trail.progress', { n, m: stops.length })}</div>
         ${trail.icon ? restNotice() : `<div class="notice">${tierDots(bestTier(trail))}<span>${esc(t('tierDesc.' + bestTier(trail)))}</span></div>`}
         ${trail.accessNo ? `<div class="notice">${t('trail.closed')}</div>` : ''}
+        ${trail.storyInfo?.notice ? `<div class="notice"><span>${esc(EN(trail.storyInfo.notice))} <a href="${esc(trail.web)}" target="_blank" rel="noopener">${t('info.sheet')}</a></span></div>` : ''}
         <div class="album-actions">
-          ${trail.id === 'pr-15' ? `<a class="btn" href="${mapsLink(head)}" target="_blank" rel="noopener">${t('directionsStart')}</a>` : ''}
-          <button class="btn ${trail.id === 'pr-15' ? 'btn-ghost' : ''}" type="button" data-action="collect">${t('collect')}</button>
+          ${storyLayout(trail) ? `<a class="btn" href="${mapsLink(head)}" target="_blank" rel="noopener">${t('directionsStart')}</a>` : ''}
+          <button class="btn ${storyLayout(trail) ? 'btn-ghost' : ''}" type="button" data-action="collect">${t('collect')}</button>
           <a class="btn btn-ghost" href="#/map/${trail.id}">${t('onMap')}</a>
         </div>
       </div>
-      ${trail.id === 'pr-15' ? `<div class="sketch route-sketch">${sketchSVG(trail, { w: 520, h: 360 })}<div id="trail-detail-map" class="trail-detail-map" aria-label="${esc(t('map.section'))}"></div><a class="sketch-caption" href="#/map/${trail.id}">${t('onMap')}</a></div>` : photoOf(trail)
+      ${storyLayout(trail) ? `<div class="sketch route-sketch">${sketchSVG(trail, { w: 520, h: 360 })}<div id="trail-detail-map" class="trail-detail-map" aria-label="${esc(t('map.section'))}"></div><a class="sketch-caption" href="#/map/${trail.id}">${t('onMap')}</a></div>` : photoOf(trail)
         ? `<div class="sketch has-photo">${sketchSVG(trail, { w: 520, h: 360 })}${photoImg(trail, photoOf(trail))}<span class="sketch-mini" aria-hidden="true">${sketchSVG(trail, { w: 150, h: 104, pad: 12, numbers: false })}</span>${photoCredit(photoOf(trail))}</div>`
         : `<div class="sketch">${sketchSVG(trail, { w: 520, h: 360 })}<span class="sketch-caption">${t('trail.sketch')}</span></div>`}
     </div>
   </div></div>
 
   <div class="wrap">
-    ${trail.id === 'pr-15' ? `<section class="section pr15-sticker-section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div><div class="story-cromos pr15-stickers">${story.map(s => cromoHTML(s, trail)).join('')}</div></section>` : ''}
+    ${storyLayout(trail) ? `<section class="section pr15-sticker-section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div><div class="story-cromos pr15-stickers">${story.map(s => cromoHTML(s, trail)).join('')}</div>${places.length ? `<div class="notice"><span>${t('places.onTrail', { n: places.length })} <a href="#/places">${t('places.open')}</a></span></div>` : ''}</section>` : ''}
     ${regular.length ? `<section class="section">
       <div class="section-title"><div><span class="eyebrow">${t('trail.stickersEyebrow')}</span><h2>${t('trail.stickersTitle', { n: regular.length })}</h2></div>
         <p class="muted" style="margin:0;max-width:44ch">${t('trail.rule', { r: RADIUS })}</p></div>
@@ -547,7 +580,7 @@ function renderTrail(id) {
         <p class="muted" style="font-size:13px">${t('story.note')}</p></div>
       <div class="story-cromos">${story.map(s => cromoHTML(s, trail)).join('')}</div></div></section>` : ''}
 
-    ${trail.id !== 'pr-15' ? `<section class="section"><div class="reward">
+    ${!storyLayout(trail) ? `<section class="section"><div class="reward">
       <div class="reward-card ${done ? 'unlocked' : 'locked'}">${bordadoSVG()}</div>
       <div><span class="eyebrow">${t('reward.eyebrow')}</span><h3>${t(done ? 'reward.done' : 'reward.todo')}</h3>
         <p>${done ? t('reward.doneText', { date: esc(fmtDate(album.bonus[trail.id] || Date.now())), b: BONUS }) : t('reward.todoText', { n: stops.length, b: BONUS })}</p></div>
@@ -555,6 +588,7 @@ function renderTrail(id) {
 
     <section class="section"><div class="info-grid">
       <div class="info-card"><h3>${t('info.before')}</h3><ul>
+        ${trail.unclassified ? `<li><span>${t('larano.warning')} <a href="https://cm-machico.pt/municipal/machico-informa/noticias/detalhe/11889-vereda-do-larano-atualmente-condicionada-devido-a-ocorrencia-de-varias-derrocadas-ao-longo-do-percurso" target="_blank" rel="noopener">${t('larano.warningLink')}</a></span></li><li><span>${t('larano.routeInfo')}</span></li>` : ''}
         ${trail.fee ? `<li><span>${t('info.fee')}</span>${trail.tickets ? `<a href="${esc(trail.tickets)}" target="_blank" rel="noopener">${t('info.pay')}</a>` : ''}</li>` : ''}
         <li><span>${t(trail.unclassified ? 'larano.check' : 'info.check')}</span></li>
         ${trail.web ? `<li><a href="${esc(trail.web)}" target="_blank" rel="noopener">${t('info.sheet')}</a></li>` : ''}
@@ -571,13 +605,301 @@ function renderTrail(id) {
       </ul></div>
     </div></section>
   </div>`;
-  if (trail.id === 'pr-15') initTrailDetailMap(trail);
+  if (storyLayout(trail)) initTrailDetailMap(trail);
+}
+
+/* ---------- Quiet villages (card C08, Over-Tourism) ----------
+   window.VILLAGES comes from data/villages.js (Élvio's quiet-villages list, coordinates checked against OpenStreetMap).
+   Adds a short card to a village page: how quiet it is, which crowded icon it replaces, and directions. */
+const VILLAGE_ALIAS = { camacha: 'camacha-porto-santo' };
+const CALM = { 1: { en: 'Busy at peak times', pt: 'Cheia nas horas de ponta' }, 2: { en: 'Quiet most of the time', pt: 'Calma quase sempre' }, 3: { en: 'Very quiet', pt: 'Muito calma' } };
+function quietVillageHTML(placeId) {
+  const v = (window.VILLAGES || []).find(x => x.id === (VILLAGE_ALIAS[placeId] || placeId));
+  if (!v) return '';
+  const dots = `<span class="tier" title="${esc(EN(CALM[v.calm]))}"><i>${[1, 2, 3].map(i => `<b class="${i <= v.calm ? 'on' : ''}"></b>`).join('')}</i>${esc(EN(CALM[v.calm]))}</span>`;
+  return `<div class="notice" style="flex-direction:column;gap:6px"><span><b>${esc(EN({ en: 'Quiet village', pt: 'Vila calma' }))}</b> &middot; ${esc(v.municipality)}</span>${dots}${v.instead ? `<span>${esc(EN({ en: 'Go here instead of', pt: 'Venha aqui em vez de' }))}: <b>${esc(EN(v.instead))}</b></span>` : ''}${v.quietTip ? `<span class="muted">${esc(EN(v.quietTip))}</span>` : ''}<a href="${mapsLink(v)}" target="_blank" rel="noopener">${t('places.directions')}</a></div>`;
+}
+
+/* ---------- Place albums ---------- */
+const PLACE_ALBUMS = [
+  { id: 'sao-vicente', name: 'S\u00e3o Vicente', island: 'Madeira', stops: ['pr-22-h4', 'pr-22-h5'], description: { en: 'Discover the village, its volcanic caves and Madeira\'s flavours.', pt: 'Descubra a vila, as suas grutas vulc\u00e2nicas e os sabores da Madeira.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/St%20Vicente.jpg', author: 'Jongleur100', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:St_Vicente.jpg' } },
+  { id: 'vila-baleira', name: 'Vila Baleira', island: 'Porto Santo', stops: ['ps-q1'], description: { en: 'Discover the story of a navigator in the heart of Porto Santo.', pt: 'Descubra a hist\u00f3ria de um navegador no cora\u00e7\u00e3o do Porto Santo.' }, photo: { file: 'https://commons.wikimedia.org/wiki/Special:FilePath/Porto%20Santo%20-%20vista%20geral.JPG', author: 'Bem bom', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Porto_Santo_-_vista_geral.JPG' } },
+  { id: 'camacha', name: 'Camacha', island: 'Porto Santo', stops: ['ps-q5'], description: { en: 'Discover the windmills and local flavours of Camacha.', pt: 'Descubra os moinhos e os sabores locais da Camacha.' }, photo: { file: 'img/vilas/14_camacha-porto-santo.jpg', author: 'Paulo SP', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Base_de_moinho_de_vento,_Camacha,_Porto_Santo_-_2021-10-11_-_DSC03143.jpg' } }
+];
+// Village photographs and attribution shared by Elvio.
+PLACE_ALBUMS.push(...[
+  {
+    "id": "ribeira-da-janela",
+    "name": "Ribeira da Janela",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A small valley village at the end of PR 15, on Madeira's longest river, that lost most of its people in the 1960s.",
+      "pt": "Uma pequena freguesia no fim do PR 15, junto à ribeira mais comprida da Madeira, que perdeu a maior parte da população nos anos 60."
+    },
+    "photo": {
+      "file": "img/vilas/01_ribeira-da-janela.jpg",
+      "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AIlh%C3%A9us_da_Ribeira_da_Janela_-_Ilha_da_Madeira_-_Portugal_(1388628372).jpg"
+    }
+  },
+  {
+    "id": "seixal",
+    "name": "Seixal",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "North-coast village between São Vicente and Porto Moniz with one of Madeira's few natural black-sand beaches and lava pools.",
+      "pt": "Freguesia da costa norte entre São Vicente e Porto Moniz, com uma das poucas praias de areia preta natural da Madeira e piscinas de lava."
+    },
+    "photo": {
+      "file": "img/vilas/02_seixal.jpg",
+      "author": "Giladtop",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASeixal_-_Fonten%C3%A1rio_de_Santo_Ant%C3%B3nio_-_2025-10-02_19-58-37_001.JPG"
+    }
+  },
+  {
+    "id": "achadas-da-cruz",
+    "name": "Achadas da Cruz",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "Clifftop village in the far north-west whose cable car drops down the steep slope to Fajã da Quebrada Nova, a quiet farming strip by the sea.",
+      "pt": "Freguesia no alto da falésia, no extremo noroeste, cujo teleférico desce a encosta até à Fajã da Quebrada Nova, uma faixa agrícola tranquila junto ao mar."
+    },
+    "photo": {
+      "file": "img/vilas/03_achadas-da-cruz.jpg",
+      "author": "zarco (coeli)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALanovka_u_Achadas_da_Cruz.JPG"
+    }
+  },
+  {
+    "id": "ponta-do-pargo",
+    "name": "Ponta do Pargo",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "The westernmost parish of Madeira, thinly populated, with a 1922 lighthouse on a high cliff and wide sunset views.",
+      "pt": "A freguesia mais ocidental da Madeira, pouco povoada, com um farol de 1922 numa arriba alta e um pôr do sol largo."
+    },
+    "photo": {
+      "file": "img/vilas/04_ponta-do-pargo.jpg",
+      "author": "Zarco",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMaj%C3%A1k_Ponta_do_Pargo.JPG"
+    }
+  },
+  {
+    "id": "paul-do-mar",
+    "name": "Paul do Mar",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A fishing village squeezed between the sea and the cliffs, once reached only by sea, now known to surfers.",
+      "pt": "Uma vila piscatória entre o mar e a falésia, em tempos acessível só por mar, hoje conhecida dos surfistas."
+    },
+    "photo": {
+      "file": "img/vilas/05_paul-do-mar.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3APa%C3%BAl_do_Mar_from_Miradouro_do_Massapez%2C_Faj%C3%A3_da_Ovelha%2C_Madeira%2C_2023_May.jpg"
+    }
+  },
+  {
+    "id": "jardim-do-mar",
+    "name": "Jardim do Mar",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "The smallest parish of Calheta, on a fajã under the cliffs: narrow lanes, gardens and one of Europe's best-known surf breaks.",
+      "pt": "A freguesia mais pequena da Calheta, numa fajã sob as escarpas: veredas estreitas, quintais e uma das ondas de surf mais conhecidas da Europa."
+    },
+    "photo": {
+      "file": "img/vilas/06_jardim-do-mar.jpg",
+      "author": "Dreizung",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AJardim_do_Mar_Madeira.JPG"
+    }
+  },
+  {
+    "id": "faja-dos-padres",
+    "name": "Fajã dos Padres",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A strip of orchards at the foot of the cliffs west of Cabo Girão, reached by a short cable car from Quinta Grande.",
+      "pt": "Uma faixa de pomares no sopé da falésia, a oeste do Cabo Girão, a que se chega por um curto teleférico desde a Quinta Grande."
+    },
+    "photo": {
+      "file": "img/vilas/07_faja-dos-padres.jpg",
+      "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AElevador_da_Faj%C3%A3_dos_Padres_-_Ilha_da_Madeira_-_Portugal_(51738117210).jpg"
+    }
+  },
+  {
+    "id": "serra-de-agua",
+    "name": "Serra de Água",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A mountain village in the central valley that cuts Madeira in two, ringed by high peaks and farm terraces, on the way to Encumeada.",
+      "pt": "Uma freguesia de montanha no vale central que corta a Madeira ao meio, rodeada de picos altos e poios agrícolas, a caminho da Encumeada."
+    },
+    "photo": {
+      "file": "img/vilas/08_serra-de-agua.jpg",
+      "author": "muffinn from Worcester, UK",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMadeira_-_Serra_De_Agua_(33192222750).jpg"
+    }
+  },
+  {
+    "id": "ponta-delgada",
+    "name": "Ponta Delgada",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A sleepy north-coast parish with an old fishing tradition, a sea-water pool complex and the church of Senhor Bom Jesus, home to one of Madeira's oldest pilgrimages.",
+      "pt": "Uma freguesia pacata da costa norte, com tradição de pesca, um complexo balnear de água salgada e a igreja do Senhor Bom Jesus, palco de uma das romarias mais tradicionais da Madeira."
+    },
+    "photo": {
+      "file": "img/vilas/09_ponta-delgada.jpg",
+      "author": "zarco (coeli)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAzulejo_Ponta_Delgada.JPG"
+    }
+  },
+  {
+    "id": "boaventura",
+    "name": "Boaventura",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A small, quiet mountain parish on the north coast, set in green valleys cut by streams; a parish of its own since 1836.",
+      "pt": "Uma pequena e pacata freguesia de montanha na costa norte, entre vales verdes rasgados por ribeiras; freguesia autónoma desde 1836."
+    },
+    "photo": {
+      "file": "img/vilas/10_boaventura.jpg",
+      "author": "Hansueli Krapf",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3A2010-03-03_12_39_30_Portugal-Boaventura.jpg"
+    }
+  },
+  {
+    "id": "arco-de-sao-jorge",
+    "name": "Arco de São Jorge",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "A small parish between São Jorge and Boaventura, separated from São Jorge in 1676, known for its large rose garden.",
+      "pt": "Uma pequena freguesia entre São Jorge e a Boaventura, separada de São Jorge em 1676, conhecida pelo seu grande roseiral."
+    },
+    "photo": {
+      "file": "img/vilas/11_arco-de-sao-jorge.jpg",
+      "author": "Wilrooij",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AQuinta_do_Arco_-_Roseiral.jpg"
+    }
+  },
+  {
+    "id": "sao-jorge",
+    "name": "São Jorge",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "North-coast parish with the largest Baroque church in Madeira, a 1959 lighthouse and the island's only working water-powered sawmill.",
+      "pt": "Freguesia da costa norte com a maior igreja barroca da Madeira, um farol de 1959 e a única serra de água em funcionamento na ilha."
+    },
+    "photo": {
+      "file": "img/vilas/12_sao-jorge.jpg",
+      "author": "PESP/ Wikimedia",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File%3AIgreja_Matriz_de_S%C3%A3o_Jorge_20190812_190425.jpg"
+    }
+  },
+  {
+    "id": "porto-da-cruz",
+    "name": "Porto da Cruz",
+    "island": "Madeira",
+    "stops": [],
+    "description": {
+      "en": "North-east village where houses run down to the sea under green cliffs, at the end of the Larano path, with a working steam-powered cane mill.",
+      "pt": "Freguesia do nordeste com casas a descer até ao mar sob falésias verdes, no fim da Vereda do Larano, com um engenho de cana a vapor ainda a trabalhar."
+    },
+    "photo": {
+      "file": "img/vilas/13_porto-da-cruz.jpg",
+      "author": "Autor desconhecido",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File%3APorto_da_Cruz%2C_Madeira%2C_1934.jpg"
+    }
+  }
+]);
+// Visitor information is separate from the stories attached to individual stickers.
+const PLACE_INFO = {
+  'sao-vicente': [
+    { title: { en: 'Between mountains and sea', pt: 'Entre a montanha e o mar' }, text: { en: 'On Madeira’s north coast, São Vicente sits among green valleys, vineyards and areas of Laurissilva forest. The municipality includes São Vicente, Boaventura and Ponta Delgada.', pt: 'Na costa norte da Madeira, São Vicente fica entre vales verdes, vinhas e áreas de Laurissilva. O concelho inclui São Vicente, Boaventura e Ponta Delgada.' }, url: 'https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/' },
+    { title: { en: 'A volcanic landscape', pt: 'Uma paisagem vulcânica' }, text: { en: 'Lava from Paul da Serra formed the São Vicente caves around 890,000 years ago. The tourism board currently lists the caves as closed; check their status before planning a visit.', pt: 'A lava do Paul da Serra formou as grutas de São Vicente há cerca de 890 mil anos. O Turismo da Madeira indica atualmente que as grutas estão encerradas; confirme o estado antes da visita.' }, url: 'https://visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/sao-vicente-caves/' },
+    { title: { en: 'In the village', pt: 'Na vila' }, text: { en: 'The parish church in the centre dates from the late 17th century. By the sea, the small São Vicente chapel was built inside a basalt rock.', pt: 'A igreja matriz, no centro, data do final do século XVII. Junto ao mar, a pequena capela de São Vicente foi construída dentro de uma rocha de basalto.' }, url: 'https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/sao-vicente/sao-vicente-parish-church/' }
+  ],
+  'vila-baleira': [
+    { title: { en: 'The island’s centre', pt: 'O centro da ilha' }, text: { en: 'Vila Baleira is the town at the heart of Porto Santo. Its centre brings together the island’s cultural spaces, historic streets and places to eat.', pt: 'Vila Baleira é a cidade no coração do Porto Santo. No centro encontram-se espaços culturais, ruas históricas e locais para comer.' }, url: 'https://www.visitmadeira.com/en/where-to-go/porto-santo/discovering-porto-santo/' },
+    { title: { en: 'Columbus and Porto Santo', pt: 'Colombo e o Porto Santo' }, text: { en: 'Casa Colombo – Porto Santo Museum explores the navigator’s connection with the island. A bust of Christopher Columbus stands in Largo do Infante D. Henrique.', pt: 'A Casa Colombo – Museu do Porto Santo apresenta a ligação do navegador à ilha. Um busto de Cristóvão Colombo encontra-se no Largo do Infante D. Henrique.' }, url: 'https://visitmadeira.com/pt/o-que-fazer/apaixonados-por-cultura/patrimonio/monumentos-e-arquitetura/busto-de-cristovao-colombo/' },
+    { title: { en: 'By the beach', pt: 'Junto à praia' }, text: { en: 'The town lies beside Porto Santo’s long sandy beach, a good starting point for exploring the island’s coast.', pt: 'A cidade fica junto à longa praia de areia do Porto Santo, um ponto de partida para descobrir a costa da ilha.' }, url: 'https://www.visitmadeira.com/en/where-to-go/porto-santo/discovering-porto-santo/' }
+  ],
+  'camacha': [
+    { title: { en: 'Northern Porto Santo', pt: 'Norte do Porto Santo' }, text: { en: 'Camacha is a locality in the north of Porto Santo, on the way towards Fonte da Areia and the north coast.', pt: 'A Camacha é uma localidade no norte do Porto Santo, no caminho para a Fonte da Areia e a costa norte.' }, url: 'https://visitportosanto.app/en/lieux/sitio_camacha' },
+    { title: { en: 'Rural heritage', pt: 'Património rural' }, text: { en: 'The Cardina Museum preserves objects and models connected to the island’s rural life, including agricultural tools and traditional water fountains. The museum asks visitors to arrange visits in advance.', pt: 'O Museu Cardina preserva objetos e maquetas ligados à vida rural da ilha, incluindo ferramentas agrícolas e fontanários tradicionais. A visita requer marcação prévia.' }, url: 'https://meetportosanto.pt/en/descobrir-detalhe.php?id=16' },
+    { title: { en: 'Windmills and island life', pt: 'Moinhos e vida na ilha' }, text: { en: 'The museum building evokes the windmills that were once found across Porto Santo, offering a glimpse into the island’s agricultural past.', pt: 'O edifício do museu evoca os moinhos de vento que existiam por toda a ilha e dá a conhecer parte do passado agrícola do Porto Santo.' }, url: 'https://meetportosanto.pt/descobrir-detalhe.php?id=16' }
+  ],
+  // Visitor notes for the quieter villages, from Elvio's quiet-villages list (drafts: check before launch).
+  "ribeira-da-janela": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "The islet with a 'window' at the river mouth. The old barrel path down from the Fanal road (PR 15). Verdelho vines on the valley terraces.", "pt": "O ilhéu com uma 'janela' na foz da ribeira. O antigo caminho dos barris desde a estrada do Fanal (PR 15). Vinha de Verdelho nos poios do vale."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays; the river mouth is calmer in the morning. Car via the north coast road; PR 15 is one-way, so plan a pick-up.", "pt": "Dias de semana; a foz é mais calma de manhã. Carro pela estrada da costa norte; o PR 15 é só de ida, combine uma recolha."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: local Verdelho, with an alcohol-free option. Strong winter currents at the river mouth: stay on the islet walkway.", "pt": "Para provar: verdelho local, com opção sem álcool. Correntes fortes no inverno na foz: fique no passadiço do ilhéu."}, "url": "https://www.zigzagonearth.com/secret-places-madeira-hidden-gems/"}],
+  "seixal": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Praia do Porto do Seixal, black sand under green cliffs. Poças das Lesmas lava pools, with a lava arch. Gateway to laurel forest walks.", "pt": "Praia do Porto do Seixal, areia preta sob falésias verdes. Poças das Lesmas, piscinas de lava com um arco. Porta de entrada para percursos na Laurissilva."}, "url": "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/seixal-beach"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Busy on summer afternoons and with tours: come at sunrise or out of season. Car or bus from Funchal via São Vicente; parking fills early in summer.", "pt": "Cheio nas tardes de verão e com excursões: venha ao nascer do sol ou fora da época alta. Carro ou autocarro do Funchal por São Vicente; o estacionamento enche cedo no verão."}, "url": "https://www.portugalvisitor.com/madeira/seixal-guide"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: north-coast wine from small family vineyards. Check sea conditions before swimming at the beach or the pools.", "pt": "Para provar: vinho da costa norte de pequenas vinhas familiares. Verifique o estado do mar antes de nadar na praia ou nas piscinas."}, "url": "https://www.e-konomista.pt/praia-do-seixal/"}],
+  "achadas-da-cruz": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Cable car to Fajã da Quebrada Nova, a moving viewpoint. Achadas da Cruz viewpoint over the calhau. Small fields and huts on the fajã.", "pt": "Teleférico até à Fajã da Quebrada Nova, um miradouro em movimento. Miradouro das Achadas da Cruz sobre o calhau. Pequenos campos e palheiros na fajã."}, "url": "https://www.visitmadeira.com/en/where-to-go/madeira/north-coast/porto-moniz/teleferico-das-achadas-da-cruz/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekday mornings; check the cable car is running before you go. Car, about 1h15 from Funchal; follow the 'Teleférico' signs.", "pt": "Manhãs de semana; confirme que o teleférico está a funcionar antes de ir. Carro, cerca de 1h15 do Funchal; siga as placas 'Teleférico'."}, "url": "https://www.portomoniz.pt/en/visit/points-interest/cable-car"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: café-restaurant at the top station. Protected area (ZEC Achadas da Cruz). The walking path down is very steep.", "pt": "Para provar: bar-restaurante junto à estação de cima. Área protegida (ZEC Achadas da Cruz). A vereda a pé é muito íngreme."}, "url": "https://www.komoot.com/highlight/210227"}],
+  "ponta-do-pargo": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Ponta do Pargo lighthouse (1922) and its small lighthouse museum. Sunset from the lighthouse viewpoint. Garganta Funda waterfall viewpoint, north of the lighthouse.", "pt": "Farol da Ponta do Pargo (1922) e o seu pequeno núcleo museológico. Pôr do sol no miradouro do farol. Miradouro da Garganta Funda, a norte do farol."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-farol-da-ponta-do-pargo/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "The lighthouse is popular at sunset; the village and the cliff paths stay quiet. Car, west of Calheta.", "pt": "O farol tem gente ao pôr do sol; a freguesia e as veredas da falésia continuam calmas. Carro, a oeste da Calheta."}, "url": "https://en.wikipedia.org/wiki/Ponta_do_Pargo"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés; farming parish. Cliff edges with no barriers away from the viewpoint.", "pt": "Para provar: cafés da freguesia; terra agrícola. Bordas de falésia sem proteção fora do miradouro."}, "url": "https://maps.adac.de/poi/ponta-do-pargo"}],
+  "paul-do-mar": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "One of Madeira's important fishing centres; chimney of the old fish factory. Santo Amaro parish church. Coastal walk to Jardim do Mar.", "pt": "Um dos centros piscatórios importantes da Madeira; chaminé da antiga fábrica. Igreja de Santo Amaro. Caminho costeiro até ao Jardim do Mar."}, "url": "https://visitmadeira.com/en/where-to-go/madeira/west-coast/calheta/paul-do-mar/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays outside summer; surfers come in winter swells. Car, about 45 min from Funchal; road down from Fajã da Ovelha or along the coast from Jardim do Mar.", "pt": "Dias de semana fora do verão; os surfistas vêm com as ondulações de inverno. Carro, cerca de 45 min do Funchal; estrada a descer da Fajã da Ovelha ou pela costa desde o Jardim do Mar."}, "url": "https://en.wikipedia.org/wiki/Paul_do_Mar"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: fresh fish of the day. Big waves on the sea wall in winter storms.", "pt": "Para provar: peixe fresco do dia. Mar alto no paredão em temporais de inverno."}, "url": "https://en.wikipedia.org/wiki/Paul_do_Mar"}],
+  "jardim-do-mar": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Lanes between houses and gardens. Jardim do Mar viewpoint at the village entrance. PR 20 Vereda do Jardim do Mar, 1.9 km down from Prazeres.", "pt": "Veredas entre casas e quintais. Miradouro do Jardim do Mar à entrada da freguesia. PR 20 Vereda do Jardim do Mar, 1,9 km a descer desde os Prazeres."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/costa-oeste/calheta/miradouro-do-jardim-do-mar/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Busier in summer; quiet on winter weekdays apart from surfers. Car via Prazeres, or on foot down PR 20 (about 500 m drop).", "pt": "Mais gente no verão; calmo nos dias de semana de inverno, tirando os surfistas. Carro pelos Prazeres, ou a pé pelo PR 20 (cerca de 500 m de desnível)."}, "url": "https://aldeiasportuguesas.pt/ilha-da-madeira/calheta/jardim-do-mar/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: seafront cafés. Mostly older residents: keep noise down in the lanes.", "pt": "Para provar: cafés à beira-mar. População sobretudo idosa: respeite o sossego nas veredas."}, "url": "https://www.dnoticias.pt/2021/8/7/272130-obras-quebram-a-pacatez-que-cativa-residentes-e-moradores-do-jardim-do-mar/"}],
+  "faja-dos-padres": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Cable car down the cliff face. Walk through the fruit orchards. Pebble beach and sea swimming.", "pt": "Teleférico pela encosta da falésia. Passeio pelos pomares. Calhau e banhos de mar."}, "url": "https://visitmadeira.com/pt/meios-de-transporte/teleferico-da-faja-dos-padres/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Arrive when it opens (10:00). Car via Quinta Grande or bus 255, then the cable car down. Check its timetable before you go.", "pt": "Chegue à abertura (10h). Carro pela Quinta Grande ou autocarro 255, depois o teleférico. Confirme o horário antes de ir."}, "url": "https://comiviajeros.com/?p=85880"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: restaurant on the fajã with its own produce. Private estate with a paid cable car: check prices before you go.", "pt": "Para provar: restaurante na fajã com produtos próprios. Propriedade privada com teleférico pago: confirme os preços antes de ir."}, "url": "https://comiviajeros.com/?p=85880"}],
+  "serra-de-agua": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Terraced valley under the central peaks. Close to Encumeada and PR 22 Chão dos Louros. Produce grown on the terraces.", "pt": "Vale em socalcos sob os picos centrais. Perto da Encumeada e do PR 22 Chão dos Louros. Produtos cultivados nos poios."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Any weekday; clouds often lift in the late morning. Car on the road from Ribeira Brava to São Vicente.", "pt": "Qualquer dia de semana; as nuvens costumam levantar ao fim da manhã. Carro na estrada da Ribeira Brava para São Vicente."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: mountain café at Encumeada. Mountain weather changes fast; carry a layer.", "pt": "Para provar: café de montanha na Encumeada. O tempo na serra muda depressa; leve um agasalho."}, "url": "https://www.lonelyplanet.com/points-of-interest/serra-de-agua/1513648"}],
+  "ponta-delgada": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Church of Senhor Bom Jesus (16th-century origins). Bathing complex: two salt-water pools and a sheltered beach. Caminho da Entrosa cliffside path.", "pt": "Igreja do Senhor Bom Jesus (origem no século XVI). Complexo balnear: duas piscinas de água salgada e uma praia abrigada. Caminho da Entrosa, sobre a falésia."}, "url": "https://www.visitmadeira.com/en-gb/explore/detalhe/ponta-delgada-bathing-complex"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year except the Senhor Bom Jesus festival (late August to early September). Car on the north coast road, 6 km east of São Vicente; bus line 6 (Rodoeste).", "pt": "Calmo todo o ano, exceto na festa do Senhor Bom Jesus (fim de agosto, início de setembro). Carro pela estrada da costa norte, 6 km a leste de São Vicente; linha 6 (Rodoeste)."}, "url": "https://madeira600.pt/en-gb/homepage-2/church-of-bom-jesus"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés and the bathing complex terrace. During the pilgrimage the village is full: choose another time for a quiet visit.", "pt": "Para provar: cafés da freguesia e a esplanada do complexo balnear. Durante a romaria a freguesia enche: escolha outra altura para uma visita calma."}, "url": "https://madeira.rtp.pt/?p=162873"}],
+  "boaventura": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "The deep valley of the Ribeira da Boaventura. The 'Entrosa', the old zigzag road to Arco de São Jorge. Boaventura islets seen from the coast.", "pt": "O vale profundo da Ribeira da Boaventura. A 'Entrosa', a antiga estrada em ziguezague para o Arco de São Jorge. Os ilhéus da Boaventura vistos da costa."}, "url": "https://visitmadeira.com/fr/ou-aller/madere/cote-nord/sao-vicente/boaventura/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year. Car, 9.5 km east of São Vicente on the regional road.", "pt": "Calmo todo o ano. Carro, 9,5 km a leste de São Vicente pela estrada regional."}, "url": "https://en.wikipedia.org/wiki/Boaventura,_S%C3%A3o_Vicente"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village café; fruit and farm produce. Narrow roads; park only in marked places.", "pt": "Para provar: café da freguesia; fruta e produtos da terra. Estradas estreitas; estacione só em locais marcados."}, "url": "https://abm.madeira.gov.pt/wp-content/uploads/2019/07/Desdobravel_S_Vicente_2019_Ing.pdf"}],
+  "arco-de-sao-jorge": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Roseiral da Quinta do Arco, open April to December. Beira da Quinta viewpoint over the north coast.", "pt": "Roseiral da Quinta do Arco, aberto de abril a dezembro. Miradouro da Beira da Quinta sobre a costa norte."}, "url": "https://visitmadeira.com/pt/o-que-fazer/apaixonados-por-cultura/jardins/quinta-do-arco-em-sao-jorge/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Late spring for the roses, on a weekday. Car on the north coast road between São Vicente and Santana.", "pt": "Fim da primavera para as rosas, num dia de semana. Carro pela estrada da costa norte entre São Vicente e Santana."}, "url": "https://en.wikipedia.org/wiki/Quinta_do_Arco"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: tea house at the rose garden. The rose garden is part of a hotel: check opening hours and entry fee.", "pt": "Para provar: casa de chá no roseiral. O roseiral faz parte de um hotel: confirme horário e entrada."}, "url": "https://elucidariomadeirense.pt/en/articles/252"}],
+  "sao-jorge": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "São Jorge parish church, Madeira's largest Baroque church. Ponta de São Jorge lighthouse (1959). Serragem da Achadinha, a working water sawmill. Vigia viewpoint, once used to spot whales.", "pt": "Igreja Matriz de São Jorge, a maior igreja barroca da Madeira. Farol da Ponta de São Jorge (1959). Serragem da Achadinha, serra de água em funcionamento. Miradouro da Vigia, antigo posto de observação de baleias."}, "url": "https://www.visitmadeira.com/pt/onde-ir/madeira/costa-norte/santana/igreja-matriz-de-sao-jorge/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Quiet all year; most visitors stop only in Santana. Car, a few minutes west of Santana.", "pt": "Calmo todo o ano; a maioria dos visitantes fica-se por Santana. Carro, poucos minutos a oeste de Santana."}, "url": "https://visitmadeira.com/pt/onde-ir/madeira/pontos-de-interesse-em-santana/"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: village cafés. Church: respect mass times.", "pt": "Para provar: cafés da freguesia. Igreja: respeite os horários da missa."}, "url": "https://visitmadeira.com/en/where-to-go/madeira/north-coast/santana/vigia-viewpoint/"}],
+  "porto-da-cruz": [{"title": {"en": "What to see", "pt": "O que ver"}, "text": {"en": "Steam-powered sugar cane mill. End of the Vereda do Larano from Boca do Risco. Black-sand beach and big waves.", "pt": "Engenho de cana-de-açúcar a vapor. Fim da Vereda do Larano desde a Boca do Risco. Praia de areia preta e ondas fortes."}, "url": "https://visitmadeira.com/en/blog/hannah-and-nick/5-charming-villages-in-madeira-you-can-t-miss/"}, {"title": {"en": "When and how to go", "pt": "Quando e como ir"}, "text": {"en": "Weekdays outside the cane harvest (spring). Car, about 30 min from Funchal.", "pt": "Dias de semana fora da safra da cana (primavera). Carro, cerca de 30 min do Funchal."}, "url": "https://www.islands.com/1884244/porto-da-cruz-hidden-village-portugal-madeira-island-black-sand-bold-wave-quiet-moment"}, {"title": {"en": "Taste and take care", "pt": "Provar e cuidar"}, "text": {"en": "To taste: cane juice and rum, with an alcohol-free option. Rockfalls on the cliff path to Boca do Risco. If you drive, do not drink.", "pt": "Para provar: sumo de cana e rum, com opção sem álcool. Derrocadas no caminho da falésia até à Boca do Risco. Se conduzir, não beba."}, "url": "https://www.islands.com/1884244/porto-da-cruz-hidden-village-portugal-madeira-island-black-sand-bold-wave-quiet-moment"}]
+};
+function renderPlaces(id) {
+  const el = $('#view-places');
+  const albums = PLACE_ALBUMS.map(place => ({ ...place, items: place.stops.map(stop => STOPS.get(stop)).filter(Boolean) }));
+  if (!id) {
+    const recommended = new Set(['sao-vicente', 'vila-baleira', 'camacha']);
+    const visible = albums.filter(place => {
+      if (placeFilter === 'recommended') return recommended.has(place.id);
+      if (placeFilter === 'ps') return place.island === 'Porto Santo';
+      if (placeFilter === 'mine') return place.items.some(({ s }) => got(s.id));
+      return true;
+    });
+    const f = id => `<button type="button" data-place-filter="${id}" aria-pressed="${placeFilter === id}">${t('filter.' + id)}</button>`;
+    el.innerHTML = `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('places.eyebrow')}</span><h1>${t('places.title')}</h1><p class="lead">${t('places.lead')}</p></div><div class="filters" role="group" aria-label="${esc(t('filter.group'))}">${f('all')}${f('recommended')}${f('ps')}${f('mine')}</div><div class="trail-grid">${visible.map(place => {
+      const n = place.items.filter(({ s }) => got(s.id)).length;
+      return `<a class="trail-card" href="#/places/${place.id}"><span class="trail-card-art">${photoImg(place, place.photo)}</span><span class="trail-card-body"><h3>${esc(place.name)}</h3><span class="meta">${esc(place.island)} &middot; ${place.items.length ? t('stickers', { n: place.items.length }) : esc(EN({ en: 'Stickers coming soon', pt: 'Cromos em breve' }))}</span>${place.items.length ? `<span class="trail-card-foot"><span class="bar"><span style="width:${n / place.items.length * 100}%"></span></span>${n}/${place.items.length}</span>` : ''}</span></a>`;
+    }).join('') || `<p class="empty-state">${t('places.filterEmpty')}</p>`}</div></div>`;
+    return;
+  }
+  const place = albums.find(x => x.id === id);
+  if (!place) { el.innerHTML = `<div class="wrap page-head"><h1>${t('places.empty')}</h1><a href="#/places">${t('places.open')}</a></div>`; return; }
+  const n = place.items.filter(({ s }) => got(s.id)).length;
+  el.innerHTML = `<div class="album-hero"><div class="wrap"><div class="crumbs"><a href="#/places">${t('nav.places')}</a> / ${esc(place.name)}</div><div class="album-hero-grid"><div class="album-cover"><span class="eyebrow">${esc(place.island)}</span><h1>${esc(place.name)}</h1><p>${esc(EN(place.description))}</p>${quietVillageHTML(place.id)}${place.items.length ? `<div class="progress-row"><span class="bar"><span style="width:${n / place.items.length * 100}%"></span></span>${t('trail.progress', { n, m: place.items.length })}</div>` : `<p>${esc(EN({ en: 'Stickers coming soon', pt: 'Cromos em breve' }))}</p>`}</div><div class="sketch has-photo">${photoImg(place, place.photo)}${photoCredit(place.photo)}</div></div></div></div><div class="wrap">${(PLACE_INFO[place.id] || []).length ? `<section class="section"><div class="section-title"><h2>${esc(EN({ en: 'Discover ' + place.name, pt: 'Descobrir ' + place.name }))}</h2></div><div class="story-grid">${(PLACE_INFO[place.id] || []).map(info => `<article class="info-card story-card"><h3>${esc(EN(info.title))}</h3><p>${esc(EN(info.text))}</p><a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(EN({ en: 'Read more', pt: 'Saber mais' }))}</a></article>`).join('')}</div></section>` : ''}${place.items.length ? `<section class="section"><div class="section-title"><h2>${t('sv.chapters')}</h2></div>${place.items.map(({ s, trail }) => {
+    const c = s.info;
+    return `<article class="place"><div class="place-sticker">${cromoHTML(s, trail)}</div><div class="info-card story-card place-card"><span class="eyebrow">${t('places.near', { ref: esc(trail.ref), name: esc(EN(trail.storyInfo.title)) })}</span><h3>${esc(EN(c.title))}</h3>${c.place ? `<p class="muted">${esc(EN(c.place))}</p>` : ''}<p>${esc(EN(c.story))}</p>${c.notice ? `<div class="notice">${esc(EN(c.notice))}</div>` : ''}${c.source ? `<p class="muted">${t('sv.source')}: ${esc(EN(c.source))}</p>` : ''}<ul>${s.pts.map(x => `<li><span>${esc(EN(x.label))}</span><a href="${mapsLink(x)}" target="_blank" rel="noopener">${t('places.directions')}</a></li>`).join('')}</ul><a class="btn btn-ghost btn-sm" href="#/trail/${trail.id}">${t('places.seeTrail')}</a></div></article>`;
+  }).join('')}</section>` : ''}</div>`;
 }
 
 function renderAlbum() {
   const ids = Object.keys(album.stops).filter(id => STOPS.has(id));
   const secret = ids.filter(id => STOPS.get(id).s.tier === 'secret').length;
-  const groups = TRAILS.filter(x => gotCount(x));
+  const groups = TRAILS.filter(x => everyStop(x).some(s => got(s.id)) || (['pr-22', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(x.id) && x.stops.some(s => got(s.id))));
   const recs = TRAILS.filter(x => !x.icon && x.island === 'Madeira').slice(0, 3);
   const goal = 500, pts = points();
   $('#view-album').innerHTML = `<div class="wrap">
@@ -595,11 +917,11 @@ function renderAlbum() {
       <div class="bar"><span style="width:${Math.min(100, (pts / goal) * 100)}%"></span></div>
       <small>${t('goal.small', { score: `<b>${pts} / ${goal}</b>` })}</small></div>
     ${groups.length ? groups.map(trail => `<div class="me-group"><h3>${badge(trail)} ${esc(trail.name)} <a href="#/trail/${trail.id}">${t('album.see', { n: gotCount(trail), m: allStops(trail).length })}</a></h3>
-      <div class="cromo-grid">${allStops(trail).filter(s => got(s.id)).map(s => cromoHTML(s, trail)).join('')}</div></div>`).join('')
+      <div class="cromo-grid">${[...everyStop(trail), ...(['pr-22', 'ps-pr-1', 'ps-pr-2', 'ps-pr-3'].includes(trail.id) ? trail.stops : [])].filter(s => got(s.id)).map(s => cromoHTML(s, trail)).join('')}</div></div>`).join('')
       : `<div class="empty-state"><h2 style="font-size:26px;margin-bottom:8px">${t('album.empty')}</h2>
         <p>${t('album.start', { links: recs.map(x => `<a href="#/trail/${x.id}">${esc(x.ref)} ${esc(x.name)}</a>`).join(' · ') })}</p>
         <p class="muted">${t('album.try')}</p></div>`}
-    ${ids.length ? `<p style="margin:10px 0 40px"><button class="btn btn-ghost btn-sm" type="button" data-action="reset">${t('album.reset')}</button></p>` : '<div style="height:40px"></div>'}
+    ${ids.length || pts ? `<p style="margin:10px 0 40px"><button class="btn btn-ghost btn-sm" type="button" data-action="reset">${t('album.reset')}</button></p>` : '<div style="height:40px"></div>'}
   </div>`;
 }
 
@@ -701,7 +1023,7 @@ function locate() {
   });
 }
 function demoBox() {
-  const opts = TRAILS.map(trail => `<optgroup label="${esc(trail.ref)} · ${esc(trail.name)}">${allStops(trail).filter(s => !got(s.id)).map(s => `<option value="${s.id}">${esc(stopName(s))} (${tierLabel(s.tier)})</option>`).join('')}</optgroup>`).join('');
+  const opts = TRAILS.map(trail => `<optgroup label="${esc(trail.ref)} · ${esc(trail.name)}">${everyStop(trail).filter(s => !got(s.id)).map(s => `<option value="${s.id}">${esc(stopName(s))} (${tierLabel(s.tier)})</option>`).join('')}</optgroup>`).join('');
   return `<div class="demo-box"><b>${t('demo.title')}</b><p>${t('demo.text')}</p>
     <label class="sr-only" for="demo-stop">${t('demo.label')}</label><select id="demo-stop">${opts}</select>
     <button class="btn btn-sm" type="button" data-demo-select>${t('demo.btn')}</button></div>`;
@@ -943,6 +1265,7 @@ function saveCromo() {
 function rerenderCurrent() {
   const [name, arg] = hashParts();
   if (name === 'trail') renderTrail(arg);
+  if (name === 'places') renderPlaces(arg);
   if (name === 'album') renderAlbum();
   if (name === 'trails') renderTrails();
   if (name === 'how') renderHow();
@@ -1013,11 +1336,10 @@ document.addEventListener('click', e => {
   if (d.action === 'collect') startCollect();
   else if (d.action === 'reset') {
     if (confirm(t('reset.confirm'))) {
-      const previous = album;
-      const carry = points() - (typeof communityBalance === 'function' ? communityBalance() : 0)
-        + (typeof quietCount === 'function' ? quietCount() * rule('quiet-time').pts : 0);
-      album = { v: 2, stops: {}, bonus: {}, carry };
-      if (!persist()) { album = previous; return; }
+      const previous = album, previousLedger = typeof CM !== 'undefined' ? CM.ledger : null;
+      album = { v: 2, stops: {}, bonus: {}, carry: 0 };
+      if (previousLedger) CM.ledger = [];
+      if (!persist() || (previousLedger && !cmSave())) { album = previous; if (previousLedger) CM.ledger = previousLedger; return; }
       refreshPoints(); refreshMapData(); renderAlbum();
     }
   }
@@ -1025,6 +1347,7 @@ document.addEventListener('click', e => {
   else if (d.cromo) openCromo(d.cromo);
   else if (d.closePanel !== undefined) closePanel();
   else if (d.filter) { filter = d.filter; renderTrails(); }
+  else if (d.placeFilter) { placeFilter = d.placeFilter; renderPlaces(); }
   else if (d.here) startCollect(d.here);
   else if (d.demo) { if (resting_(STOPS.get(d.demo).s)) showRest(d.demo); else openCamera(d.demo, true); }
   else if (d.demoSelect !== undefined) { const id = $('#demo-stop').value; if (resting_(STOPS.get(id).s)) showRest(id); else openCamera(id, true); }
