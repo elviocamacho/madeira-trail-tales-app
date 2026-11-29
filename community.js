@@ -578,4 +578,4 @@ cmDlg.addEventListener('change', async e => {
 });
 refreshPoints();
 // The first route() ran before this file loaded: draw these views now if the page opened on them
-if (['social', 'points'].includes(hashParts()[0])) rerenderCurrent();
+if (['album', 'social', 'points'].includes(hashParts()[0])) rerenderCurrent();

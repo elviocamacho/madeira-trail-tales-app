@@ -19,6 +19,7 @@ const I18N = {
     'nav.map': 'Map',
     'nav.trails': 'Trails',
     'nav.album': 'My album',
+    'nav.places': 'Places',
     'nav.how': 'How to play',
     'tab.album': 'Album',
     'tab.how': 'How to play',
@@ -100,6 +101,10 @@ const I18N = {
     // Story of PR 15
     'story.eyebrow': 'Trail story',
     'sv.facts': 'Facts', 'sv.why': 'Why this trail', 'sv.safety': 'Safety notes', 'sv.sources': 'Sources',
+    'places.eyebrow': 'Places to visit', 'places.title': 'Places worth the detour',
+    'places.lead': 'Discover villages and places away from the trail. Where stickers are available, collect them by visiting.',
+    'places.near': 'Near {ref} · {name}', 'places.away': '{d} from the trail start', 'places.directions': 'Directions',
+    'places.onTrail': '{n} more stickers for this trail are sites off the path, in the village.', 'places.open': 'See the places', 'places.seeTrail': 'See the trail', 'places.empty': 'No places yet.', 'places.filterEmpty': 'No places match this filter yet.',
     'sv.chapters': 'Stickers', 'sv.chapter': 'Sticker {n}', 'sv.offTrail': 'Off the trail',
     'sv.source': 'Source', 'sv.unlock': 'How it unlocks:',
     'sv.unlockGps': 'GPS, within {r} m of the spot.', 'sv.nearest': 'The nearest point counts.',
@@ -148,7 +153,7 @@ const I18N = {
     'larano.warning': '18 Nov 2026: Machico council advised avoiding this trail after multiple landslides. Check the latest local advice before visiting.',
     'larano.warningLink': 'Council notice',
     'larano.check': 'Check local trail conditions and the weather on the day.',
-    'larano.routeInfo': 'This album covers the approximately 4.6 km coastal section mapped by OpenStreetMap between Boca do Risco and Larano; its two stickers mark the ends. The wider Machico–Porto da Cruz walk is about 9.3 km and takes around 4 hours according to Visit Machico. The path is exposed, narrow and may be slippery. Quiet is a provisional game rating, not a live crowd measurement.',
+    'larano.routeInfo': 'The map covers the approximately 4.6 km coastal section between Boca do Risco and Larano. Three of the five story stickers are beyond this section, with provisional locations. The wider Machico–Porto da Cruz walk is about 9.3 km and takes around 4 hours according to Visit Machico. The path is exposed, narrow and may be slippery. Quiet is a provisional game rating, not a live crowd measurement.',
     'filter.group': 'Filter trails',
     'filter.all': 'All',
     'filter.recommended': 'Recommended',
@@ -211,7 +216,7 @@ const I18N = {
     'album.start': 'Start with a quiet trail: {links}.',
     'album.try': 'To try it without going: open any sticker and press “Simulate visit”.',
     'album.reset': 'Empty my album on this device',
-    'reset.confirm': 'Empty your album on this device? Your stickers and photos will be deleted, but your earned points and community history will remain.',
+    'reset.confirm': 'Empty your album on this device? Your stickers, photos and points will be deleted. Your posts in the Social Corner will remain.',
 
     // How to play
     'how.eyebrow': 'How to play',
@@ -325,6 +330,7 @@ const I18N = {
     'nav.map': 'Mapa',
     'nav.trails': 'Percursos',
     'nav.album': 'A minha caderneta',
+    'nav.places': 'Locais',
     'nav.how': 'Como jogar',
     'tab.album': 'Caderneta',
     'tab.how': 'Como jogar',
@@ -406,6 +412,10 @@ const I18N = {
     // Story of PR 15
     'story.eyebrow': 'História do percurso',
     'sv.facts': 'Factos', 'sv.why': 'Porquê este percurso', 'sv.safety': 'Notas de segurança', 'sv.sources': 'Fontes',
+    'places.eyebrow': 'Locais para visitar', 'places.title': 'Locais que valem o desvio',
+    'places.lead': 'Descubra vilas e lugares fora dos percursos. Onde houver cromos, pode recolhê-los ao visitar.',
+    'places.near': 'Perto do {ref} · {name}', 'places.away': 'a {d} do início do percurso', 'places.directions': 'Como chegar',
+    'places.onTrail': 'Mais {n} cromos deste percurso são locais fora do caminho, na vila.', 'places.open': 'Ver os locais', 'places.seeTrail': 'Ver o percurso', 'places.empty': 'Ainda não há locais.', 'places.filterEmpty': 'Ainda não há locais para este filtro.',
     'sv.chapters': 'Cromos', 'sv.chapter': 'Cromo {n}', 'sv.offTrail': 'Fora do percurso',
     'sv.source': 'Fonte', 'sv.unlock': 'Como se desbloqueia:',
     'sv.unlockGps': 'GPS, a menos de {r} m do local.', 'sv.nearest': 'Conta o ponto mais próximo.',
@@ -454,7 +464,7 @@ const I18N = {
     'larano.warning': '18 nov. 2026: a Câmara de Machico recomendou evitar este percurso após várias derrocadas. Consulte os avisos locais mais recentes antes de visitar.',
     'larano.warningLink': 'Aviso municipal',
     'larano.check': 'Confirme as condições locais do percurso e a meteorologia no próprio dia.',
-    'larano.routeInfo': 'Esta caderneta cobre o troço costeiro de cerca de 4,6 km cartografado pelo OpenStreetMap entre a Boca do Risco e o Larano; os dois cromos marcam as extremidades. Segundo o Visit Machico, o percurso mais amplo entre Machico e Porto da Cruz tem cerca de 9,3 km e demora aproximadamente 4 horas. O trilho é exposto, estreito e pode ser escorregadio. A classificação sossegado é provisória no jogo e não mede a afluência em tempo real.',
+    'larano.routeInfo': 'O mapa cobre o troço costeiro de cerca de 4,6 km entre a Boca do Risco e o Larano. Três dos cinco cromos da história ficam além deste troço, em locais provisórios. Segundo o Visit Machico, o percurso mais amplo entre Machico e Porto da Cruz tem cerca de 9,3 km e demora aproximadamente 4 horas. O trilho é exposto, estreito e pode ser escorregadio. A classificação sossegado é provisória no jogo e não mede a afluência em tempo real.',
     'filter.group': 'Filtrar percursos',
     'filter.all': 'Todos',
     'filter.recommended': 'Recomendados',
@@ -517,7 +527,7 @@ const I18N = {
     'album.start': 'Comece por um percurso tranquilo: {links}.',
     'album.try': 'Para experimentar sem sair de casa: abra um cromo e carregue em «Simular visita».',
     'album.reset': 'Esvaziar a minha caderneta neste dispositivo',
-    'reset.confirm': 'Esvaziar a sua caderneta neste dispositivo? Os seus cromos e fotografias serão apagados, mas os pontos ganhos e o histórico da comunidade ficam.',
+    'reset.confirm': 'Esvaziar a sua caderneta neste dispositivo? Os seus cromos, fotografias e pontos serão apagados. As suas publicações no Canto Social ficam.',
 
     // How to play
     'how.eyebrow': 'Como jogar',
